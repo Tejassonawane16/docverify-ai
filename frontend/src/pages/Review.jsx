@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, fileUrl } from '../api'
+import { AIBadge, AIReport } from '../components/AIReport'
 import { Alert, StatusBadge } from '../components/common'
-import { DECISIONS, DOC_TYPES, formatDate, formatSize, statusLabel } from '../labels'
+import { AI_DECISIONS, AI_TO_DECISION, DECISIONS, DOC_TYPES, formatDate, formatSize, statusLabel } from '../labels'
+
+const REFRESH_MS = 4000
 
 const FILTERS = [
   ['pending', 'Pending'],
@@ -30,16 +33,23 @@ export function ReviewDashboard() {
   const [rows, setRows] = useState([])
   const [error, setError] = useState('')
 
+  const busy = rows.some((r) => r.status === 'uploaded' || r.status === 'processing')
+
   useEffect(() => {
     const params = new URLSearchParams({ status, sort })
     if (q.trim()) params.set('q', q.trim())
-    const t = setTimeout(() => {
+    const load = () =>
       api(`/review/documents?${params}`)
         .then(setRows)
         .catch((e) => setError(e.message))
-    }, 200)
-    return () => clearTimeout(t)
-  }, [status, sort, q])
+    const t = setTimeout(load, 200)
+    // While the AI is still working on a document, refresh the list regularly
+    const timer = busy ? setInterval(load, REFRESH_MS) : null
+    return () => {
+      clearTimeout(t)
+      if (timer) clearInterval(timer)
+    }
+  }, [status, sort, q, busy])
 
   return (
     <>
@@ -95,7 +105,13 @@ export function ReviewDashboard() {
                   {r.version > 1 && <span className="muted small"> · v{r.version}</span>}
                 </td>
                 <td className="nowrap">{formatDate(r.created_at)}</td>
-                <td>{r.ai_recommendation ? statusLabel(r.ai_recommendation) : <span className="muted small">Phase 3</span>}</td>
+                <td>
+                  {r.status === 'processing' ? (
+                    <span className="muted small">checking…</span>
+                  ) : (
+                    <AIBadge decision={r.ai_recommendation} />
+                  )}
+                </td>
                 <td>
                   <Confidence value={r.ai_confidence} />
                 </td>
@@ -135,11 +151,12 @@ function DocumentPreview({ doc }) {
 }
 
 function DecisionForm({ doc, onSaved }) {
-  const [decision, setDecision] = useState(doc.ai_recommendation || 'verified')
+  const aiDecision = AI_TO_DECISION[doc.ai_recommendation]
+  const [decision, setDecision] = useState(aiDecision || 'verified')
   const [comment, setComment] = useState('')
   const [error, setError] = useState('')
   const [saved, setSaved] = useState('')
-  const overrides = doc.ai_recommendation && doc.ai_recommendation !== decision
+  const overrides = aiDecision && aiDecision !== decision
   const needsComment = decision !== 'verified' || overrides
 
   const submit = async (e) => {
@@ -191,6 +208,25 @@ export function ReviewDetail() {
       .catch((e) => setError(e.message))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => void load(), [id])
+  const working = doc && (doc.status === 'uploaded' || doc.status === 'processing')
+  useEffect(() => {
+    if (!working) return undefined
+    const timer = setInterval(load, REFRESH_MS)
+    return () => clearInterval(timer)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [working, id])
+  const [busy, setBusy] = useState(false)
+  const reverify = async () => {
+    setBusy(true)
+    try {
+      await api(`/review/documents/${id}/reverify`, { method: 'POST' })
+      await load()
+    } catch (e) {
+      setError(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   if (error) return <Alert>{error}</Alert>
   if (!doc) return <p className="muted center">Loading…</p>
@@ -220,17 +256,27 @@ export function ReviewDetail() {
         <div className="stack">
           <div className="card">
             <h2>AI verification report</h2>
-            {doc.ai_report ? (
-              <pre className="report">{JSON.stringify(doc.ai_report, null, 2)}</pre>
+            <p className="muted small">
+              A recommendation only – the final decision is yours.
+              {doc.ai_recommendation && ` AI suggests: ${AI_DECISIONS[doc.ai_recommendation]?.label}.`}
+            </p>
+            {working ? (
+              <div className="placeholder processing">
+                <span className="spinner" aria-hidden="true" />
+                <span>The AI is checking this document. This page updates automatically.</span>
+              </div>
+            ) : doc.ai_report ? (
+              <AIReport
+                report={doc.ai_report}
+                onReverify={doc.is_current && doc.status === 'in_review' ? reverify : null}
+                busy={busy}
+              />
             ) : (
               <div className="placeholder">
                 <p>
-                  <b>No AI report yet.</b>
+                  <b>No AI report.</b>
                 </p>
-                <p className="muted small">
-                  Extracted fields, the recommendation (Verified / Needs Review / Rejected), a confidence
-                  score and cited sources appear here once the AI service is connected in Phase 3.
-                </p>
+                <p className="muted small">This document was not checked by the AI (the AI may be switched off).</p>
               </div>
             )}
           </div>
@@ -252,7 +298,7 @@ export function ReviewDetail() {
                     <span className="muted small">
                       {' '}
                       · reviewer #{r.reviewer_id ?? '–'} · {formatDate(r.created_at)}
-                      {r.ai_recommendation && ` · AI: ${statusLabel(r.ai_recommendation)}`}
+                      {r.ai_recommendation && ` · AI: ${AI_DECISIONS[r.ai_recommendation]?.label ?? r.ai_recommendation}`}
                     </span>
                     {r.comment && <p>{r.comment}</p>}
                   </li>
