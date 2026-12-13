@@ -1,0 +1,29 @@
+{
+  "version": "2026-10",
+  "min_german_grade": 2.5,
+  "grade_rounding": "round",
+  "grade_borderline_margin": 0.3,
+  "min_credits_ects": 180,
+  "certificate_validity_years": 2,
+  "min_age_years": 16,
+  "language_tests": {
+    "ielts": {"label": "IELTS Academic", "min_overall": 6.5, "min_section": 6.0},
+    "toefl": {"label": "TOEFL iBT", "min_overall": 88, "min_section": 20},
+    "cambridge": {"label": "Cambridge C1 Advanced", "min_overall": 176, "min_section": 169}
+  },
+  "grade_scales": {
+    "india_cgpa": {"country": "india", "max": 10, "min": 5},
+    "india_percentage": {"country": "india", "max": 100, "min": 40},
+    "pakistan": {"country": "pakistan", "max": 4, "min": 2},
+    "nigeria": {"country": "nigeria", "max": 5, "min": 1.5},
+    "turkiye": {"country": "turkiye", "max": 4, "min": 2},
+    "united_states": {"country": "united states", "max": 4, "min": 1}
+  },
+  "required_fields": {
+    "degree_certificate": ["full_name", "institution", "degree_title", "graduation_date"],
+    "transcript": ["full_name", "institution", "final_grade"],
+    "language_certificate": ["full_name", "test_name", "test_date", "overall_score"],
+    "id_document": ["full_name", "date_of_birth", "document_number", "expiry_date"],
+    "other": []
+  }
+}
