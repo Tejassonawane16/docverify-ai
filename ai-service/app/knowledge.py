@@ -159,8 +159,12 @@ class KnowledgeBase:
         ]
 
     # ---------- retrieval ----------
-    def search(self, query: str, top_k: int | None = None) -> list[tuple[float, dict]]:
-        return self.store.search(self.embedder.embed_query(query), top_k or self.settings.top_k)
+    def search(
+        self, query: str, top_k: int | None = None, source_id: str | None = None
+    ) -> list[tuple[float, dict]]:
+        return self.store.search(
+            self.embedder.embed_query(query), top_k or self.settings.top_k, source_id
+        )
 
     @staticmethod
     def to_sources(hits: list[tuple[float, dict]]) -> list[Source]:

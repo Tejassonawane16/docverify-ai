@@ -1,6 +1,8 @@
 {
   "version": "2026-10",
   "min_german_grade": 2.5,
+  "grade_rounding": "round",
+  "grade_borderline_margin": 0.3,
   "min_credits_ects": 180,
   "certificate_validity_years": 2,
   "min_age_years": 16,

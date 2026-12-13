@@ -141,3 +141,81 @@ def test_cross_document_consistency():
     )
     assert _status(checks, "name_consistency") == "unclear"
     assert _status(checks, "dob_consistency") == "fail"
+
+
+# --- Grade conversion edge cases (review comment on issue #12) ---------------------------
+
+from app.rules import convert_grade  # noqa: E402
+
+POLICY_G = {**POLICY, "grade_rounding": "round", "grade_borderline_margin": 0.3}
+
+
+def _grade(fields):
+    return next(
+        c
+        for c in run_checks("transcript", fields, POLICY_G, {}, {}, TODAY)
+        if c.name == "grade_requirement"
+    )
+
+
+def test_nmin_is_the_lowest_passing_grade_not_zero():
+    # 8.0 / 10 with pass mark 5 -> 2.2; using 0 as Nmin would wrongly give 1.6
+    assert bavarian(10, 5, 8.0) == 2.2
+    c = _grade(
+        {
+            "final_grade": "8.0",
+            "grade_scale_max": "10",
+            "grade_scale_min_pass": "0",
+            "country": "India",
+        }
+    )
+    assert c.data["nmin"] == 5 and c.data["nmin_source"] == "default"
+    assert c.data["german_grade"] == 2.2
+    assert "not a passing grade" in c.detail
+
+
+def test_printed_grading_legend_is_used():
+    c = _grade({"final_grade": "8.0", "grade_scale_max": "10", "grade_scale_min_pass": "6"})
+    assert (c.data["nmin"], c.data["nmin_source"], c.data["german_grade"]) == (6, "document", 2.5)
+
+
+def test_grade_better_than_best_is_flagged():
+    c = _grade({"final_grade": "11", "grade_scale_max": "10", "grade_scale_min_pass": "5"})
+    assert c.status == "unclear" and "better than the best grade" in c.detail
+    assert convert_grade(10, 5, 11).position == "above_best"
+
+
+def test_grade_below_pass_is_not_a_pass():
+    c = _grade({"final_grade": "4.5", "grade_scale_max": "10", "grade_scale_min_pass": "5"})
+    assert c.status == "fail" and "nicht ausreichend" in c.detail
+    assert convert_grade(10, 5, 4.5).exact > 4.0
+
+
+def test_lower_is_better_scale():
+    # best 1.0, lowest pass 4.0 (e.g. a German-style scale): 2.0 stays 2.0
+    conv = convert_grade(1.0, 4.0, 2.0)
+    assert conv.position == "valid" and conv.value == 2.0
+    assert convert_grade(1.0, 4.0, 4.5).position == "below_pass"
+
+
+def test_rounding_and_truncation_are_both_logged():
+    conv = convert_grade(10, 5, 8.4)  # exact 1.96
+    assert (conv.exact, conv.rounded, conv.truncated) == (1.96, 2.0, 1.9)
+    assert convert_grade(10, 5, 8.4, rounding="truncate").value == 1.9
+
+
+def test_rounding_borderline_goes_to_review():
+    # 68.6 % with pass 40 -> exact 2.57: rounded 2.6 fails, truncated 2.5 passes
+    c = _grade({"final_grade": "68.6 %", "grade_scale_max": "100", "grade_scale_min_pass": "40"})
+    assert c.status == "unclear" and "Rounding and truncation" in c.detail
+    assert (c.data["rounded"], c.data["truncated"]) == (2.6, 2.5)
+
+
+def test_default_scale_close_to_cutoff_goes_to_review():
+    # CGPA 7.6 without a printed legend -> 2.44 with the default pass mark 5: too close to 2.5
+    assert _grade({"final_grade": "7.6", "country": "India"}).status == "unclear"
+    # the same grade with the legend printed on the transcript is decided normally
+    assert (
+        _grade({"final_grade": "7.6", "grade_scale_max": "10", "grade_scale_min_pass": "5"}).status
+        == "pass"
+    )
