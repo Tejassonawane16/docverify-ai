@@ -15,6 +15,15 @@ export const STATUS = {
   rejected: { label: 'Rejected', tone: 'bad' },
 }
 
+// The AI recommendation (Phase 3). "needs_review" corresponds to the decision "needs_more_info".
+export const AI_DECISIONS = {
+  verified: { label: 'Verified', tone: 'ok' },
+  needs_review: { label: 'Needs review', tone: 'warn' },
+  rejected: { label: 'Rejected', tone: 'bad' },
+}
+
+export const AI_TO_DECISION = { verified: 'verified', needs_review: 'needs_more_info', rejected: 'rejected' }
+
 export const DECISIONS = {
   verified: 'Verified',
   needs_more_info: 'Needs more information',

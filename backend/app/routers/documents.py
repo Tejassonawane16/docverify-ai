@@ -1,9 +1,20 @@
-from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    UploadFile,
+    status,
+)
 from fastapi.responses import FileResponse
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.ai_client import verify_document
 from app.audit import log_action
+from app.config import get_settings
 from app.database import get_db
 from app.deps import get_current_user, require_roles
 from app.models import DocStatus, DocType, Document, Role, User
@@ -16,6 +27,12 @@ require_applicant = require_roles(Role.applicant)
 REUPLOAD_ALLOWED = {DocStatus.needs_more_info, DocStatus.rejected}
 
 
+def schedule_verification(background: BackgroundTasks, doc: Document) -> None:
+    """Phase 3: the AI checks the document after the response has been sent."""
+    if get_settings().ai_enabled:
+        background.add_task(verify_document, doc.id)
+
+
 def get_visible_document(doc_id: int, user: User, db: Session) -> Document:
     """Applicants only see their own documents; reviewers and admins see all."""
     doc = db.get(Document, doc_id)
@@ -26,6 +43,7 @@ def get_visible_document(doc_id: int, user: User, db: Session) -> Document:
 
 @router.post("", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
 async def upload_document(
+    background: BackgroundTasks,
     doc_type: DocType = Form(...),
     file: UploadFile = File(...),
     user: User = Depends(require_applicant),
@@ -45,6 +63,7 @@ async def upload_document(
     db.add(doc)
     db.commit()
     log_action(db, "document_upload", user.id, "document", doc.id, details=doc_type.value)
+    schedule_verification(background, doc)
     return doc
 
 
@@ -84,6 +103,7 @@ def download_file(
 @router.post("/{doc_id}/versions", response_model=DocumentOut, status_code=status.HTTP_201_CREATED)
 async def upload_new_version(
     doc_id: int,
+    background: BackgroundTasks,
     file: UploadFile = File(...),
     user: User = Depends(require_applicant),
     db: Session = Depends(get_db),
@@ -115,4 +135,5 @@ async def upload_new_version(
     log_action(
         db, "document_new_version", user.id, "document", new.id, details=f"replaces {old.id}"
     )
+    schedule_verification(background, new)
     return new

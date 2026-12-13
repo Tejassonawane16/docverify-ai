@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth'
 import { Layout, RequireRole } from './components/common'
 import { homeFor } from './labels'
-import { AdminAudit, AdminUsers } from './pages/Admin'
+import { AdminAudit, AdminKnowledgeBase, AdminUsers } from './pages/Admin'
 import { LoginPage, RegisterPage } from './pages/AuthPages'
 import MyDocuments from './pages/MyDocuments'
 import { ReviewDashboard, ReviewDetail } from './pages/Review'
@@ -30,6 +30,7 @@ export default function App() {
           <Route element={<RequireRole roles={['admin']} />}>
             <Route path="/admin/users" element={<AdminUsers />} />
             <Route path="/admin/audit" element={<AdminAudit />} />
+            <Route path="/admin/knowledge" element={<AdminKnowledgeBase />} />
           </Route>
         </Route>
       </Route>

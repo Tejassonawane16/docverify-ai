@@ -50,6 +50,7 @@ const NAV = {
   admin: [
     { to: '/review', label: 'Review queue' },
     { to: '/admin/users', label: 'Users' },
+    { to: '/admin/knowledge', label: 'Knowledge base' },
     { to: '/admin/audit', label: 'Audit log' },
   ],
 }
