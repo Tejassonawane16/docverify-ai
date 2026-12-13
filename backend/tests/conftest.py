@@ -7,6 +7,7 @@ _tmp = tempfile.mkdtemp(prefix="docverify-test-")
 # Set TEST_DATABASE_URL to run the tests against PostgreSQL instead of SQLite
 os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL", f"sqlite:///{_tmp}/test.db")
 os.environ["UPLOAD_DIR"] = f"{_tmp}/uploads"
+os.environ["AI_ENABLED"] = "false"  # tests that need the AI enable it and use a fake service
 os.environ["ADMIN_EMAIL"] = "admin@test.local"
 os.environ["ADMIN_PASSWORD"] = "Admin-Password-1"
 os.environ["JWT_SECRET"] = "test-secret-that-is-long-enough-for-hs256-signing"

@@ -1,10 +1,12 @@
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Query, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session, joinedload
 
+from app.ai_client import AI_TO_DECISION, verify_document
 from app.audit import log_action
+from app.config import get_settings
 from app.database import get_db
 from app.deps import require_staff
 from app.models import Decision, DocStatus, Document, ReviewDecision, User
@@ -100,9 +102,8 @@ def decide(
     if not doc.is_current:
         raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="Not the current version")
     comment = (data.comment or "").strip() or None
-    overrides_ai = (
-        doc.ai_recommendation is not None and doc.ai_recommendation != data.decision.value
-    )
+    ai_as_decision = AI_TO_DECISION.get(doc.ai_recommendation or "")
+    overrides_ai = ai_as_decision is not None and ai_as_decision != data.decision.value
     if comment is None and (data.decision != Decision.verified or overrides_ai):
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -128,4 +129,33 @@ def decide(
         doc.id,
         details=f"{data.decision.value} (ai: {doc.ai_recommendation or 'none'})",
     )
+    return _staff_view(doc)
+
+
+@router.post(
+    "/documents/{doc_id}/reverify",
+    response_model=StaffDocumentOut,
+    status_code=status.HTTP_202_ACCEPTED,
+)
+def reverify(
+    doc_id: int,
+    background: BackgroundTasks,
+    reviewer: User = Depends(require_staff),
+    db: Session = Depends(get_db),
+) -> dict:
+    """Runs the AI verification again, for example after the knowledge base was updated."""
+    if not get_settings().ai_enabled:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail="AI is disabled")
+    doc = db.get(Document, doc_id)
+    if doc is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Document not found")
+    if not doc.is_current or doc.status not in PENDING:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Only current documents without a final decision can be checked again",
+        )
+    doc.status = DocStatus.processing
+    db.commit()
+    log_action(db, "ai_reverify", reviewer.id, "document", doc.id)
+    background.add_task(verify_document, doc.id)
     return _staff_view(doc)

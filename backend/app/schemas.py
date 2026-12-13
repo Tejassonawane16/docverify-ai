@@ -109,3 +109,8 @@ class StatsOut(BaseModel):
     users_by_role: dict[str, int]
     documents_by_status: dict[str, int]
     reviews_total: int
+    # AI monitoring (US-20)
+    ai_processed: int = 0
+    ai_recommendations: dict[str, int] = {}
+    ai_override_rate: float | None = None
+    ai_avg_processing_ms: float | None = None
