@@ -414,16 +414,18 @@ class Pipeline:
         }
 
     def _retrieve(self, doc_type: str, rule_checks: list[RuleCheck]) -> list[Source]:
-        """Each check cites the best chunks found for its own query that come from the document
-        holding its rule. A check without such a chunk stays without a source (-> needs review).
-        At most MAX_SOURCES chunks go to the model, so the prompt stays small and focused."""
+        """Each check searches with its own query inside the document that holds its rule (a
+        metadata filter on source_id) and cites the best chunk, plus the second one if it scores
+        almost as high. If that document is missing from the knowledge base, the check has no
+        source (-> needs review). At most MAX_SOURCES chunks go to the model."""
         top_k = self.settings.top_k
         cited: dict[str, tuple[float, dict]] = {}
         per_check: list[list[str]] = []
         for c in rule_checks:
-            hits = [h for h in self.kb.search(c.query, top_k) if h[1]["source_id"] == c.source_id]
+            hits = self.kb.search(c.query, top_k, source_id=c.source_id)
+            hits = [h for i, h in enumerate(hits[:2]) if i == 0 or h[0] >= 0.9 * hits[0][0]]
             ids = []
-            for score, payload in hits[:2]:
+            for score, payload in hits:
                 cid = payload["chunk_id"]
                 if cid not in cited or score > cited[cid][0]:
                     cited[cid] = (score, payload)

@@ -57,9 +57,16 @@ class VectorStore:
         flt = self._source_filter(source_id) if source_id else None
         return self.client.count(self.collection, count_filter=flt, exact=True).count
 
-    def search(self, vector: list[float], top_k: int) -> list[tuple[float, dict]]:
+    def search(
+        self, vector: list[float], top_k: int, source_id: str | None = None
+    ) -> list[tuple[float, dict]]:
+        """Most similar chunks; with source_id only chunks of that document (metadata filter)."""
         result = self.client.query_points(
-            self.collection, query=vector, limit=top_k, with_payload=True
+            self.collection,
+            query=vector,
+            limit=top_k,
+            with_payload=True,
+            query_filter=self._source_filter(source_id) if source_id else None,
         )
         return [(p.score, p.payload) for p in result.points]
 

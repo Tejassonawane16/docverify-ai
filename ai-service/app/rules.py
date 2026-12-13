@@ -6,6 +6,7 @@ The LLM cannot overrule these results. Each check names the knowledge-base docum
 contains the rule, so the report can cite it.
 """
 
+import math
 import re
 import unicodedata
 from dataclasses import dataclass, field
@@ -146,36 +147,91 @@ def compare_names(a: str, b: str) -> str:
 # ------------------------------------------------------------------- grade conversion
 
 
-def bavarian(nmax: float, nmin: float, nd: float) -> float:
-    """Modified Bavarian Formula: 1 + 3 * (Nmax - Nd) / (Nmax - Nmin), limited to 1.0 - 4.0."""
+@dataclass
+class GradeConversion:
+    """Result of the Modified Bavarian Formula, with everything a reviewer needs to check it."""
+
+    exact: float  # unrounded result, e.g. 2.1400
+    rounded: float  # half-up to one decimal, e.g. 1.96 -> 2.0
+    truncated: float  # cut after the first decimal, e.g. 1.96 -> 1.9
+    value: float  # the one used for the decision (policy "grade_rounding"), limited to 1.0 - 4.0
+    position: (
+        str  # "valid", "above_best" (Nd better than Nmax) or "below_pass" (Nd worse than Nmin)
+    )
+
+
+def _one_decimal(x: float, mode: str) -> float:
+    # The small epsilon stops binary floating point from turning 2.55 into 2.5499999
+    return (
+        math.floor(x * 10 + 1e-9) if mode == "truncate" else math.floor(x * 10 + 0.5 + 1e-9)
+    ) / 10
+
+
+def convert_grade(nmax: float, nmin: float, nd: float, rounding: str = "round") -> GradeConversion:
+    """Modified Bavarian Formula: 1 + 3 * (Nmax - Nd) / (Nmax - Nmin).
+
+    Nmax = best possible grade, Nmin = LOWEST PASSING grade (never simply the bottom of the
+    scale, e.g. not 0), Nd = the applicant's grade. It also works for scales where a lower number
+    is better (Nmax = 1.0, Nmin = 4.0): numerator and denominator are then both negative.
+    """
     if nmax == nmin:
         raise ValueError("Nmax and Nmin must be different")
-    grade = 1 + 3 * (nmax - nd) / (nmax - nmin)
-    return round(min(4.0, max(1.0, grade)) + 1e-9, 1)
+    direction = 1 if nmax > nmin else -1  # +1: higher is better, -1: lower is better
+    if (nd - nmax) * direction > 0:
+        position = "above_best"
+    elif (nd - nmin) * direction < 0:
+        position = "below_pass"
+    else:
+        position = "valid"
+    exact = 1 + 3 * (nmax - nd) / (nmax - nmin)
+    rounded, truncated = _one_decimal(exact, "round"), _one_decimal(exact, "truncate")
+    chosen = truncated if rounding == "truncate" else rounded
+    return GradeConversion(
+        round(exact, 4), rounded, truncated, min(4.0, max(1.0, chosen)), position
+    )
 
 
-def grade_scale(fields: dict, policy: dict) -> tuple[float, float, str] | None:
-    """Finds Nmax and Nmin: from the document if printed, otherwise the country default."""
+def bavarian(nmax: float, nmin: float, nd: float) -> float:
+    """German grade rounded half-up to one decimal and limited to 1.0 - 4.0."""
+    return convert_grade(nmax, nmin, nd).value
+
+
+def grade_scale(fields: dict, policy: dict) -> tuple[float, float, str, bool] | None:
+    """Finds Nmax and Nmin. Returns (Nmax, Nmin, explanation, printed_on_document).
+
+    The grading legend on the document is used when it states both values. A minimum of 0 is
+    the bottom of the scale, not a passing grade, so it is ignored and the default for that
+    scale is used instead (the reviewer is told).
+    """
     nmax = parse_number(fields.get("grade_scale_max"))
     nmin = parse_number(fields.get("grade_scale_min_pass"))
     grade_text = str(fields.get("final_grade") or "")
     nd = parse_number(grade_text)
     country = _plain(str(fields.get("country") or ""))
     scales = policy["grade_scales"]
+    note = ""
+    if nmin == 0:
+        nmin = None
+        note = "; the document gives 0 as minimum, which is not a passing grade, so the default was used"
     if nmax and nmin is not None and nmax != nmin:
-        return nmax, nmin, "scale printed on the document"
+        return nmax, nmin, "grading legend printed on the document", True
     percent = "%" in grade_text or (nd is not None and nd > 10) or nmax == 100
     for key, sc in scales.items():
         if sc["country"] in country and (("percentage" in key) == percent):
             if nmax and nmax != sc["max"]:
                 continue
-            return sc["max"], sc["min"], f"default scale for {sc['country'].title()}"
+            return (
+                sc["max"],
+                sc["min"],
+                f"default minimum pass for {sc['country'].title()}{note}",
+                False,
+            )
     if nmax == 10 or (nd is not None and 4 < nd <= 10 and not nmax):
         sc = scales["india_cgpa"]
-        return sc["max"], sc["min"], "10-point CGPA scale (default minimum pass 5)"
+        return sc["max"], sc["min"], f"default for a 10-point scale{note}", False
     if percent:
         sc = scales["india_percentage"]
-        return sc["max"], sc["min"], "percentage scale (default minimum pass 40)"
+        return sc["max"], sc["min"], f"default for a percentage scale{note}", False
     return None
 
 
@@ -325,30 +381,73 @@ def _institution(fields: dict, institutions: dict[str, str]) -> RuleCheck:
 def _grade(fields: dict, policy: dict) -> RuleCheck:
     nd = parse_number(fields.get("final_grade"))
     scale = grade_scale(fields, policy)
-    q = "Modified Bavarian Formula grade conversion minimum 2.5"
-    if nd is None or scale is None:
-        return RuleCheck(
-            "grade_requirement",
-            "Final grade meets the minimum (German 2.5)",
-            "unclear",
-            "The final grade or its scale could not be determined, so it was not converted.",
-            "grade-conversion",
-            q,
-        )
-    nmax, nmin, how = scale
-    german = bavarian(nmax, nmin, nd)
     minimum = policy["min_german_grade"]
-    ok = german <= minimum
-    return RuleCheck(
-        "grade_requirement",
-        "Final grade meets the minimum (German 2.5)",
-        "pass" if ok else "fail",
-        f"{nd:g} on a scale {nmax:g}–{nmin:g} ({how}) = German grade {german:.1f} "
-        f"(1 + 3 × ({nmax:g} − {nd:g}) / ({nmax:g} − {nmin:g})); minimum is {minimum}.",
-        "grade-conversion",
-        q,
-        {"nmax": nmax, "nmin": nmin, "nd": nd, "german_grade": german},
+    label = f"Final grade meets the minimum (German {minimum})"
+    q = "Modified Bavarian Formula grade conversion lowest passing grade Nmin minimum 2.5"
+
+    def check(status: str, detail: str, data: dict | None = None) -> RuleCheck:
+        return RuleCheck(
+            "grade_requirement", label, status, detail, "grade-conversion", q, data or {}
+        )
+
+    if nd is None or scale is None:
+        return check(
+            "unclear",
+            "The final grade or its grading scale could not be determined, so it was not converted. "
+            "Check the grading legend on the transcript.",
+        )
+    nmax, nmin, how, printed = scale
+    rounding = policy.get("grade_rounding", "round")
+    margin = policy.get("grade_borderline_margin", 0.3)
+    conv = convert_grade(nmax, nmin, nd, rounding)
+    formula = (
+        f"1 + 3 × ({nmax:g} − {nd:g}) / ({nmax:g} − {nmin:g}) = {conv.exact:.4f} "
+        f"(rounded {conv.rounded:.1f}, truncated {conv.truncated:.1f})"
     )
+    data = {
+        "nmax": nmax,
+        "nmin": nmin,
+        "nd": nd,
+        "nmin_source": "document" if printed else "default",
+        "exact": conv.exact,
+        "rounded": conv.rounded,
+        "truncated": conv.truncated,
+        "rounding_rule": rounding,
+        "german_grade": conv.value,
+    }
+    scale_text = f"{nd:g} on a scale with best {nmax:g} and lowest pass {nmin:g} ({how})"
+    if conv.position == "above_best":
+        return check(
+            "unclear",
+            f"{scale_text}: the grade is better than the best grade of the scale, so the scale or "
+            "the extracted grade is probably wrong.",
+            data,
+        )
+    if conv.position == "below_pass":
+        return check(
+            "fail",
+            f"{scale_text}: the grade is below the lowest passing grade, i.e. worse than 4.0 "
+            "(nicht ausreichend).",
+            {**data, "german_grade": None},
+        )
+    ok = conv.value <= minimum
+    detail = f"{scale_text}: {formula} → German grade {conv.value:.1f}; minimum is {minimum}."
+    # Borderline cases go to a human instead of being decided by a rounding convention
+    if (conv.rounded <= minimum) != (conv.truncated <= minimum):
+        return check(
+            "unclear",
+            detail + " Rounding and truncation lead to different results at the cutoff; "
+            "the reviewer must apply the programme's rule.",
+            data,
+        )
+    if not printed and abs(conv.exact - minimum) <= margin:
+        return check(
+            "unclear",
+            detail + " The lowest passing grade is not printed on the document and the result is "
+            "close to the cutoff; check the grading legend.",
+            data,
+        )
+    return check("pass" if ok else "fail", detail, data)
 
 
 def _subject(fields: dict) -> RuleCheck:
