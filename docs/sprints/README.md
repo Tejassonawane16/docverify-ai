@@ -1,12 +1,14 @@
-# Sprint documentation – Phase 2
+# Sprint documentation
 
-Phase 2 (4 – 22 November 2026) was run as **two sprints** with a Kanban board in the
+The project is run in sprints with a Kanban board in the
 [GitHub Project](https://github.com/users/Tejassonawane16/projects/3).
 
-| Sprint | Dates | Goal | Document |
-|---|---|---|---|
-| Sprint 1 | 4 – 12 Nov 2026 | Running platform: containers, CI, accounts, roles, administration | [sprint-1.md](sprint-1.md) |
-| Sprint 2 | 13 – 22 Nov 2026 | Document upload and the human review workflow | [sprint-2.md](sprint-2.md) |
+| Phase | Sprint | Dates | Goal | Document |
+|---|---|---|---|---|
+| 2 | Sprint 1 | 4 – 12 Nov 2026 | Running platform: containers, CI, accounts, roles, administration | [sprint-1.md](sprint-1.md) |
+| 2 | Sprint 2 | 13 – 22 Nov 2026 | Document upload and the human review workflow | [sprint-2.md](sprint-2.md) |
+| 3 | Sprint 3 | 23 Nov – 6 Dec 2026 | AI service, RAG pipeline and AI results in the dashboard | [sprint-3.md](sprint-3.md) |
+| 3 | Sprint 4 | 7 – 13 Dec 2026 | Real-model testing, prompt review and Phase 3 hand-in | [sprint-4.md](sprint-4.md) |
 
 ## Working agreement
 
