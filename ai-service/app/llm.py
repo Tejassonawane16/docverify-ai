@@ -180,6 +180,7 @@ class OpenAICompatibleClient(LLMClient):
 
 
 def get_llm(settings: Settings | None = None) -> LLMClient:
+    from app.langflow_client import LangflowClient
     from app.mock_llm import MockLLM
 
     settings = settings or get_settings()
@@ -187,6 +188,7 @@ def get_llm(settings: Settings | None = None) -> LLMClient:
         "ollama": OllamaClient,
         "anthropic": AnthropicClient,
         "openai": OpenAICompatibleClient,
+        "langflow": LangflowClient,
         "mock": MockLLM,
     }
     try:

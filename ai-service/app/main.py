@@ -16,6 +16,7 @@ from fastapi import Depends, FastAPI, File, Form, Header, HTTPException, Query, 
 
 from app.config import get_settings
 from app.knowledge import KnowledgeBaseError, get_knowledge_base
+from app.langflow_client import LangflowClient
 from app.llm import OllamaClient, get_llm
 from app.pipeline import DOC_TYPES, Pipeline
 from app.prompts import available_versions
@@ -23,7 +24,7 @@ from app.prompts import available_versions
 log = logging.getLogger("ai-service")
 MAX_BYTES = 11 * 1024 * 1024
 
-state = {"knowledge_base": "starting", "model": "starting", "error": None}
+state = {"knowledge_base": "starting", "model": "starting", "langflow": "not used", "error": None}
 
 
 def _prepare() -> None:
@@ -37,7 +38,9 @@ def _prepare() -> None:
     except Exception as exc:  # noqa: BLE001 - report any start-up problem on /status
         log.exception("Knowledge base could not be prepared")
         state["knowledge_base"], state["error"] = "error", str(exc)
-    if settings.llm_provider == "ollama" and settings.ollama_pull_on_start:
+    if settings.llm_provider == "langflow":
+        threading.Thread(target=_prepare_langflow, daemon=True).start()
+    if settings.llm_provider in ("ollama", "langflow") and settings.ollama_pull_on_start:
         # Ollama may start after this service, so try for a few minutes
         for attempt in range(20):
             try:
@@ -55,6 +58,20 @@ def _prepare() -> None:
                 time.sleep(15)
     else:
         state["model"] = "ready"
+
+
+def _prepare_langflow() -> None:
+    """Imports the DocVerify flow into Langflow and creates an API key (Langflow starts slowly)."""
+    state["langflow"] = "starting"
+    for attempt in range(40):
+        try:
+            LangflowClient(get_settings()).setup()
+            state["langflow"] = "ready"
+            return
+        except Exception as exc:  # noqa: BLE001
+            log.info("Langflow not ready yet (attempt %s): %s", attempt + 1, exc)
+            state["langflow"] = f"not available: {exc}"
+            time.sleep(15)
 
 
 @asynccontextmanager

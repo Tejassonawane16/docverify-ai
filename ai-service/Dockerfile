@@ -11,6 +11,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
 COPY prompts ./prompts
 COPY knowledge_base ./knowledge_base
+COPY langflow ./langflow
 RUN useradd --create-home appuser && mkdir -p /data/kb /data/models && chown -R appuser /data
 USER appuser
 # /data holds the editable knowledge base and the downloaded embedding model
