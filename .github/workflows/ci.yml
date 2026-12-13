@@ -91,15 +91,12 @@ jobs:
           LLM_PROVIDER: mock
           EMBEDDING_PROVIDER: hash
         run: docker compose up -d --wait --wait-timeout 240 db qdrant ai-service backend frontend
-      - name: Smoke test
+      - name: Smoke test (upload -> AI verification -> report)
         run: |
           curl -fsS http://localhost:8080/ | grep -q "DocVerify AI"
           curl -fsS http://localhost:8080/api/health
-          curl -fsS http://localhost:8000/api/health
-          # Register an applicant through the frontend proxy
-          curl -fsS -X POST http://localhost:8080/api/auth/register \
-            -H "Content-Type: application/json" \
-            -d '{"email":"ci@example.com","full_name":"CI Test","password":"Ci-Password-123"}'
+          pip install -q httpx==0.28.1
+          python scripts/smoke_test.py http://localhost:8080
       - name: Show logs on failure
         if: failure()
         run: docker compose logs
