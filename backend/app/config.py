@@ -29,7 +29,10 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:8080,http://localhost:5173"
 
     # Phase 3: separate AI service
+    ai_enabled: bool = True
     ai_service_url: str = "http://ai-service:8001"
+    ai_service_token: str = ""
+    ai_timeout_seconds: float = 600.0
 
 
 @lru_cache
