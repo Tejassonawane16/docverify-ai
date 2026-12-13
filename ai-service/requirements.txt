@@ -1,3 +1,11 @@
 fastapi==0.115.6
 uvicorn[standard]==0.34.0
 pydantic-settings==2.7.0
+python-multipart==0.0.20
+httpx==0.28.1
+qdrant-client==1.12.1
+fastembed==0.5.1
+pypdf==5.1.0
+pypdfium2==4.30.0
+pytesseract==0.3.13
+pillow==10.4.0
