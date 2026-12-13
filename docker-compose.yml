@@ -25,14 +25,32 @@ services:
       - "6333:6333"
     restart: unless-stopped
 
+  # Local LLM runtime (Phase 3). The ai-service downloads the model on first start.
+  ollama:
+    image: ollama/ollama:0.5.4
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
   ai-service:
     build: ./ai-service
     environment:
       QDRANT_URL: http://qdrant:6333
+      OLLAMA_URL: http://ollama:11434
       LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-70}
       TOP_K: ${TOP_K:-4}
+      CHUNK_SIZE: ${CHUNK_SIZE:-800}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-120}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+      SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-only-ai-service-token}
+    volumes:
+      - ai-data:/data
     depends_on:
       - qdrant
     restart: unless-stopped
@@ -45,6 +63,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@docverify.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe-Admin-123}
       AI_SERVICE_URL: http://ai-service:8001
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-only-ai-service-token}
+      AI_ENABLED: ${AI_ENABLED:-true}
       UPLOAD_DIR: /data/uploads
     volumes:
       - uploads:/data/uploads
@@ -70,3 +90,5 @@ volumes:
   db-data:
   qdrant-data:
   uploads:
+  ollama-data:
+  ai-data:
