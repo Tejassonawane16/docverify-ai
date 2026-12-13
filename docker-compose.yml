@@ -25,14 +25,60 @@ services:
       - "6333:6333"
     restart: unless-stopped
 
+  # Local LLM runtime (Phase 3). The ai-service downloads the model on first start.
+  ollama:
+    image: ollama/ollama:0.5.4
+    volumes:
+      - ollama-data:/root/.ollama
+    restart: unless-stopped
+
+  # Visual LLM workflow server (Phase 3). The ai-service imports the DocVerify flow and runs
+  # every LLM step through it (LLM_PROVIDER=langflow). Editor: http://localhost:7860
+  langflow:
+    image: langflowai/langflow:${LANGFLOW_VERSION:-1.12.10}
+    environment:
+      LANGFLOW_AUTO_LOGIN: "false"
+      LANGFLOW_SUPERUSER: ${LANGFLOW_SUPERUSER:-admin}
+      LANGFLOW_SUPERUSER_PASSWORD: ${LANGFLOW_SUPERUSER_PASSWORD:-ChangeMe-Langflow-123}
+      # Must be a Fernet key (32 url-safe base64 bytes); generate your own for real use
+      LANGFLOW_SECRET_KEY: ${LANGFLOW_SECRET_KEY:-siJj_kS_C2CAosQmHEGv83ctvGIqiAcPyd4LKsGHUug=}
+      LANGFLOW_CONFIG_DIR: /app/langflow
+      LANGFLOW_SAVE_DB_IN_CONFIG_DIR: "true"
+      DO_NOT_TRACK: "true"
+    volumes:
+      - langflow-data:/app/langflow
+    ports:
+      - "7860:7860"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+    restart: unless-stopped
+
   ai-service:
     build: ./ai-service
     environment:
       QDRANT_URL: http://qdrant:6333
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
-      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
+      OLLAMA_URL: http://ollama:11434
+      LLM_PROVIDER: ${LLM_PROVIDER:-langflow}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2:3b}
+      LANGFLOW_URL: http://langflow:7860
+      LANGFLOW_SUPERUSER: ${LANGFLOW_SUPERUSER:-admin}
+      LANGFLOW_SUPERUSER_PASSWORD: ${LANGFLOW_SUPERUSER_PASSWORD:-ChangeMe-Langflow-123}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-https://api.openai.com/v1}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-fastembed}
       CONFIDENCE_THRESHOLD: ${CONFIDENCE_THRESHOLD:-70}
       TOP_K: ${TOP_K:-4}
+      CHUNK_SIZE: ${CHUNK_SIZE:-800}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-120}
+      PROMPT_VERSION: ${PROMPT_VERSION:-v1}
+      SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-only-ai-service-token}
+    volumes:
+      - ai-data:/data
     depends_on:
       - qdrant
     restart: unless-stopped
@@ -45,6 +91,8 @@ services:
       ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@docverify.local}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-ChangeMe-Admin-123}
       AI_SERVICE_URL: http://ai-service:8001
+      AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:-dev-only-ai-service-token}
+      AI_ENABLED: ${AI_ENABLED:-true}
       UPLOAD_DIR: /data/uploads
     volumes:
       - uploads:/data/uploads
@@ -70,3 +118,6 @@ volumes:
   db-data:
   qdrant-data:
   uploads:
+  ollama-data:
+  ai-data:
+  langflow-data:
