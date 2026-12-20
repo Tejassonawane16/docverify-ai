@@ -13,7 +13,7 @@ compare prompt/RAG configurations with the real model and improve the system bas
 | Prompt version v2 and 3 configurations | `prompts/v2`, `evaluation/configs.json` |
 | Unit / integration / E2E tests in CI | 92 AI-service, 42 backend, 12 frontend tests; 4 Playwright browser tests + smoke test |
 | Real-model run (llama3.2:3b) | `evaluation/results/ollama-llama3.2-3b/` |
-| Usability test (≥ 3 participants) | plan and form in `docs/usability/` |
+| Usability | heuristic evaluation done (8 findings); participant test (≥ 3) prepared, moved to Sprint 6 |
 | Improvements | see below |
 
 ## Sprint review
@@ -24,6 +24,7 @@ compare prompt/RAG configurations with the real model and improve the system bas
 - v2's extra self-checks made the small model answer "unclear" → 8 valid documents sent to review (A: 2).
 - No false "verified" or false "rejected" in any configuration; prompt injection detected and rejected.
 - CI: Playwright E2E added; fixed the job for the runner's new Python 3.14 and an accessibility difference of empty tables.
+- Heuristic evaluation of the UI: 8 problems, e.g. preselected document type, wrong template cited for transcripts.
 - Details: [evaluation-report.md](../evaluation-report.md).
 
 ## Retrospective
@@ -31,4 +32,4 @@ compare prompt/RAG configurations with the real model and improve the system bas
 - **Went well:** the cached harness made re-runs cheap; testing with the real model found problems the mock never shows.
 - **To improve:** run the real model earlier (Docker problems on the laptop delayed it); keep prompts for small models
   simpler and avoid example values the model can copy.
-- **Next sprint (6):** final README, report with ethics and limits, video.
+- **Next sprint (6):** usability test with 3 participants, fix usability findings 1–4, final README, report with ethics and limits, video.

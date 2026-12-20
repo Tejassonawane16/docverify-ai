@@ -62,6 +62,9 @@ cd ai-service && python -m evaluation.run_eval --provider mock
 Keep v2's classification and extraction prompts, remove the example check names from the verify prompt and tell it that
 watermarks are not manipulation signs; re-run only the verify and report calls (cached harness).
 
-## Usability test
+## Usability evaluation
 
-Plan, tasks and form: [`docs/usability/`](usability/). Results: [`usability-results.md`](usability/usability-results.md).
+Sprint 5 used a **heuristic evaluation** (expert review against Nielsen's 10 heuristics, no participants):
+8 problems found, 4 of medium severity, none blocking – see [usability/heuristic-evaluation.md](usability/heuristic-evaluation.md).
+The test with at least 3 participants is prepared ([plan](usability/usability-test-plan.md),
+[form](usability/Usability_Test_Form.pdf)) and scheduled for Sprint 6.
