@@ -1,0 +1,26 @@
+{
+  "description": "Prompt and RAG configurations compared in Phase 4. Every other setting stays the same.",
+  "configs": {
+    "A": {
+      "name": "Baseline: prompts v1, chunks 800/120, top-k 4",
+      "prompt_version": "v1",
+      "chunk_size": 800,
+      "chunk_overlap": 120,
+      "top_k": 4
+    },
+    "B": {
+      "name": "Prompts v2, chunks 800/120, top-k 4",
+      "prompt_version": "v2",
+      "chunk_size": 800,
+      "chunk_overlap": 120,
+      "top_k": 4
+    },
+    "C": {
+      "name": "Prompts v2, small chunks 400/60, top-k 6",
+      "prompt_version": "v2",
+      "chunk_size": 400,
+      "chunk_overlap": 60,
+      "top_k": 6
+    }
+  }
+}
