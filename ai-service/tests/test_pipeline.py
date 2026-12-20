@@ -144,3 +144,20 @@ def test_evidence_check():
     text = "Name: Arjun Sanjay Mehta\nFinal grade: CGPA 8.1"
     assert evidence_supported("8.1", "Final grade: CGPA 8.1", text)
     assert not evidence_supported("9.5", "CGPA 9.5", text)
+
+
+def test_plain_field_values_are_accepted_and_still_checked():
+    """llama3.2:3b often returns {"field": "value"} instead of {"value", "evidence"}."""
+    from app.pipeline import ExtractOut, evidence_supported
+
+    out = ExtractOut.model_validate(
+        {"fields": {"full_name": "Arjun Sanjay Mehta", "final_grade": {"value": "8.1"}, "x": None}}
+    )
+    assert out.fields["full_name"].value == "Arjun Sanjay Mehta"
+    assert out.fields["final_grade"].value == "8.1"
+    assert out.fields["x"].value is None
+    text = "Name: Arjun Sanjay Mehta\nDate of award: 15 June 2023\nDate of birth: 14/02/2001"
+    assert evidence_supported("2023-06-15", None, text)  # same date, other format
+    assert evidence_supported("2001-02-14", None, text)
+    assert not evidence_supported("2023-06-16", None, text)  # invented date
+    assert not evidence_supported("Rahul Verma", None, text)  # invented name
