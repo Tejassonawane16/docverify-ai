@@ -80,7 +80,10 @@ class OllamaClient(LLMClient):
             "model": self.model,
             "stream": False,
             "format": "json",  # Ollama constrains the output to valid JSON
-            "options": {"temperature": self.settings.llm_temperature},
+            "options": {
+                "temperature": self.settings.llm_temperature,
+                "num_ctx": self.settings.ollama_num_ctx,
+            },
             "messages": [
                 {"role": "system", "content": request.system},
                 {"role": "user", "content": request.user},

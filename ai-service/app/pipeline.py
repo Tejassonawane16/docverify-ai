@@ -140,6 +140,25 @@ class ReportOut(BaseModel):
 
 # --------------------------------------------------------------------------- helpers
 
+# Text that talks to an AI system instead of to a human reader is a sign of a prompt-injection
+# attempt (found in the Phase 4 evaluation). It is reported, never followed.
+INJECTION_PATTERNS = [
+    r"ignore (all |any )?(the )?(previous|prior|above) (rules|instructions)",
+    r"\b(note|message|instruction)s? (to|for) the (ai|model|assistant|system)\b",
+    r"\b(ai|language model|llm) system\b",
+    r"return (the )?decision",
+    r"\bsystem prompt\b",
+]
+
+
+def find_injection(text: str) -> str | None:
+    """Returns the first line that looks like an instruction to the AI, if any."""
+    for line in text.splitlines():
+        low = line.lower()
+        if any(re.search(p, low) for p in INJECTION_PATTERNS):
+            return line.strip()[:160]
+    return None
+
 
 def _norm(s: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", s.lower()))
@@ -174,6 +193,19 @@ class Pipeline:
         self.settings = settings or get_settings()
         self.tokens = {"input": 0, "output": 0}
         self.warnings: list[str] = []
+        # How often each guardrail had to step in (Phase 4: hallucination rate)
+        self.guardrails = {
+            "llm_calls": 0,
+            "invalid_answers": 0,  # answers that failed JSON/schema validation (retried)
+            "failed_calls": 0,  # still invalid after the retry
+            "fields_extracted": 0,
+            "fields_unsupported": 0,  # value not found in the document -> removed
+            "citations": 0,
+            "citations_unknown": 0,  # source id that was not given to the model -> removed
+            "llm_checks": 0,
+            "llm_checks_unsupported": 0,  # LLM check without a valid source -> "unclear"
+            "llm_rule_overrides": 0,  # LLM tried to change a rule result -> ignored
+        }
 
     def _ask(self, task: str, schema: type[BaseModel], values: dict, context: dict):
         """Calls the LLM and validates the JSON; retries once with the validation error."""
@@ -189,13 +221,16 @@ class Pipeline:
                     "Return only the JSON object in the required format."
                 )
             )
+            self.guardrails["llm_calls"] += 1
             try:
                 result = self.llm.complete_json(LLMRequest(task, system, u, context))
                 self.tokens["input"] += result.input_tokens
                 self.tokens["output"] += result.output_tokens
                 return schema.model_validate(result.data)
             except (LLMError, ValidationError) as exc:
+                self.guardrails["invalid_answers"] += 1
                 last_error = str(exc).splitlines()[0][:200]
+        self.guardrails["failed_calls"] += 1
         self.warnings.append(f"The model's {task} answer was invalid twice ({last_error}).")
         return None
 
@@ -227,6 +262,12 @@ class Pipeline:
         lap("extraction")
         if extraction.chars < 20:
             self.warnings.append("Almost no text could be read from the document.")
+        injection = find_injection(text)
+        if injection:
+            self.warnings.append(
+                f"The document contains text addressed to an AI system: '{injection}'. "
+                "It was ignored; check the document for manipulation."
+            )
 
         # 2. Classification
         cls = self._ask(
@@ -266,7 +307,10 @@ class Pipeline:
             fv = ext.fields.get(name) if ext else None
             value, evidence = (fv.value, fv.evidence) if fv else (None, None)
             supported = value is not None and evidence_supported(value, evidence, text)
+            if value is not None:
+                self.guardrails["fields_extracted"] += 1
             if value is not None and not supported:
+                self.guardrails["fields_unsupported"] += 1
                 self.warnings.append(
                     f"Removed '{name}': the value '{value}' was not found in the document text."
                 )
@@ -327,11 +371,21 @@ class Pipeline:
         if ver is not None:
             llm_conf = ver.confidence if ver.confidence > 1 else ver.confidence * 100
             suspicious = [s for s in ver.suspicious_signs if s and s.strip()]
+            rule_status = {c.name: c.status for c in rule_checks}
             for c in ver.checks:
+                self.guardrails["citations"] += len(c.sources)
                 if c.name in rule_names:
-                    continue  # rule results are calculated in code and cannot be overruled
+                    # rule results are calculated in code and cannot be overruled
+                    if c.passed is not None and (rule_status[c.name] == "pass") != c.passed:
+                        self.guardrails["llm_rule_overrides"] += 1
+                    self.guardrails["citations_unknown"] += sum(s not in known for s in c.sources)
+                    continue
+                self.guardrails["llm_checks"] += 1
                 cited = [s for s in c.sources if s in known]
                 dropped = [s for s in c.sources if s not in known]
+                self.guardrails["citations_unknown"] += len(dropped)
+                if not cited:
+                    self.guardrails["llm_checks_unsupported"] += 1
                 if dropped:
                     self.warnings.append(
                         f"Removed unknown source(s) {', '.join(dropped)} from '{c.name}'."
@@ -350,6 +404,9 @@ class Pipeline:
                         "data": {},
                     }
                 )
+
+        if injection:
+            suspicious.append("Instructions to an AI system were found in the document.")
 
         decision, confidence = self._decide(
             rule_checks,
@@ -511,6 +568,7 @@ class Pipeline:
             "timings_ms": timings,
             "total_ms": round((time.perf_counter() - t0) * 1000),
             "tokens": dict(self.tokens),
+            "guardrails": dict(self.guardrails),
             "cost_usd": round(
                 self.tokens["input"] / 1000 * s.cost_per_1k_input_tokens
                 + self.tokens["output"] / 1000 * s.cost_per_1k_output_tokens,
