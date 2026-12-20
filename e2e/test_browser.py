@@ -121,7 +121,9 @@ def test_reviewer_queue_and_knowledge_base_page(page: Page):
     login_ok(page, ADMIN_EMAIL, ADMIN_PASSWORD)
     page.goto(f"{BASE}/review")
     expect(page.get_by_role("heading", name="Review queue")).to_be_visible()
-    expect(page.get_by_role("columnheader", name="AI recommendation")).to_be_visible()
+    # Text check instead of the "columnheader" role: browsers report a table without rows
+    # (empty filter) as a layout table, so its header cells have no column-header role.
+    expect(page.locator("table thead")).to_contain_text("AI recommendation")
     page.goto(f"{BASE}/admin/knowledge")
     expect(page.locator("body")).to_contain_text("grade-conversion")
 
