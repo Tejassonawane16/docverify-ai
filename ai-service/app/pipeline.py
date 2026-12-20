@@ -24,7 +24,7 @@ from app.extraction import ExtractionError, extract_text
 from app.knowledge import KnowledgeBase, Source
 from app.llm import LLMClient, LLMError, LLMRequest
 from app.prompts import load_prompt
-from app.rules import RuleCheck, parse_institutions, run_checks
+from app.rules import RuleCheck, parse_date, parse_institutions, run_checks
 
 DOC_TYPES = ["degree_certificate", "transcript", "language_certificate", "id_document", "other"]
 Decision = Literal["verified", "needs_review", "rejected"]
@@ -113,6 +113,17 @@ class FieldValue(BaseModel):
 class ExtractOut(BaseModel):
     fields: dict[str, FieldValue]
 
+    @field_validator("fields", mode="before")
+    @classmethod
+    def accept_plain_values(cls, v):
+        # Small models often answer {"full_name": "A. B."} instead of
+        # {"full_name": {"value": "A. B.", "evidence": "..."}} (found in the Phase 4
+        # evaluation with llama3.2:3b). The value is kept; the evidence guardrail below still
+        # checks that it appears in the document.
+        if isinstance(v, dict):
+            return {k: (x if isinstance(x, dict) else {"value": x}) for k, x in v.items()}
+        return v
+
 
 class LLMCheck(BaseModel):
     name: str
@@ -164,8 +175,33 @@ def _norm(s: str) -> str:
     return " ".join(re.findall(r"[a-z0-9]+", s.lower()))
 
 
+_DATE_PATTERNS = [
+    r"\d{4}-\d{1,2}-\d{1,2}",
+    r"\d{1,2}[./-]\d{1,2}[./-]\d{4}",
+    r"\d{1,2}\s+[a-z]+\s+\d{4}",
+    r"[a-z]+\s+\d{1,2},?\s+\d{4}",
+    r"[a-z]+\s+\d{4}",
+]
+
+
+def dates_in_text(text: str) -> set[date]:
+    found = set()
+    for pattern in _DATE_PATTERNS:
+        for m in re.finditer(pattern, text.lower()):
+            d = parse_date(m.group(0))
+            if d:
+                found.add(d)
+    return found
+
+
 def evidence_supported(value: str | None, evidence: str | None, text: str) -> bool:
-    """Guardrail: an extracted value is kept only if it can be found in the document text."""
+    """Guardrail: an extracted value is kept only if it can be found in the document text.
+    A date written as YYYY-MM-DD also counts if the same date is in the text in another
+    format (for example "15 June 2023")."""
+    if value and re.search(r"\d{4}", value):
+        d = parse_date(value)
+        if d and d in dates_in_text(text):
+            return True
     doc = _norm(text)
     for candidate in (evidence, value):
         if not candidate:
