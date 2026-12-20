@@ -19,8 +19,8 @@ report with cited sources – and a human reviewer always makes the final decisi
 |---|---|---|
 | 1 | Product definition, personas, user stories | ✅ done |
 | 2 | Core system, Docker, CI/CD, Git workflow | ✅ done |
-| 3 | AI integration: OCR, RAG, prompts | ✅ this release |
-| 4 | Evaluation and testing | planned |
+| 3 | AI integration: OCR, RAG, prompts | ✅ done |
+| 4 | Evaluation and testing | ✅ this release – [evaluation report](docs/evaluation-report.md) |
 | 5 | Final documentation and video | planned |
 
 ## Architecture
@@ -129,6 +129,23 @@ Stop with `Ctrl+C`, or `docker compose down`. Add `-v` to also delete the databa
 | LLM steps run through a Langflow flow (visual, editable in the browser); switch back to direct Ollama or a cloud model with `LLM_PROVIDER` | US-18 |
 
 See [`docs/rag-architecture.md`](docs/rag-architecture.md) for the pipeline, the guardrails and the report format.
+
+## Testing and evaluation (Phase 4)
+
+| Level | What | Where | Runs in CI |
+|---|---|---|---|
+| Unit | rules, grade conversion, chunking, metrics, prompts, guardrails, React components | `*/tests`, `frontend/src/**/*.test.jsx` | ✅ |
+| Integration | pipeline with in-memory Qdrant, FastAPI endpoints, backend ↔ AI service, evaluation harness | same | ✅ |
+| End-to-end | API smoke test + 4 Playwright browser tests on the full Docker stack | `scripts/smoke_test.py`, `e2e/` | ✅ (Docker job) |
+| AI evaluation | 27 labelled documents, 3 prompt/RAG configurations | `ai-service/evaluation/` | mock baseline ✅, real model locally |
+
+Real model (llama3.2:3b): field extraction 100 %, decision accuracy 93 % (prompts v1), classification 96 % (prompts v2),
+retrieval Hit@1 90 %, no document wrongly verified. Full results: [docs/evaluation-report.md](docs/evaluation-report.md).
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run_evaluation.ps1   # real model on Windows, no Docker
+powershell -ExecutionPolicy Bypass -File scripts\run_local.ps1        # run the app without Docker
+```
 
 ## Development
 
