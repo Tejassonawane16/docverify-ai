@@ -18,6 +18,9 @@ class Settings(BaseSettings):
     llm_timeout_seconds: float = 180.0
     llm_temperature: float = 0.0
     ollama_url: str = "http://ollama:11434"
+    # Context window in tokens. The verify prompt (document + up to 8 sources) is longer than
+    # Ollama's small default window, which would silently cut off the start of the prompt.
+    ollama_num_ctx: int = 8192
     ollama_pull_on_start: bool = True
     # Langflow (LLM_PROVIDER=langflow)
     langflow_url: str = "http://langflow:7860"
@@ -52,6 +55,7 @@ class Settings(BaseSettings):
     kb_storage_dir: str = "/data/kb"  # writable copy that admins can change (US-17)
     prompts_dir: str = str(BASE_DIR / "prompts")
     ocr_languages: str = "eng+deu"
+    tesseract_cmd: str = ""  # path to tesseract(.exe) if it is not on the PATH (Windows)
     ingest_on_start: bool = True
 
     # Shared secret the backend sends in X-Service-Token (empty = no check, for local development)
