@@ -31,7 +31,10 @@ class ExtractionResult:
 def _ocr_image(image) -> str:
     import pytesseract
 
-    return pytesseract.image_to_string(image, lang=get_settings().ocr_languages)
+    settings = get_settings()
+    if settings.tesseract_cmd:
+        pytesseract.pytesseract.tesseract_cmd = settings.tesseract_cmd
+    return pytesseract.image_to_string(image, lang=settings.ocr_languages)
 
 
 def _extract_pdf(data: bytes) -> ExtractionResult:

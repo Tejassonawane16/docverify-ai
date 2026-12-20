@@ -1,0 +1,517 @@
+{
+  "description": "Synthetic, labelled documents for evaluating DocVerify AI (no real data).",
+  "eval_date": "2026-12-15",
+  "documents": [
+    {
+      "file": "degree_valid.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta",
+          "institution": "Savitribai Phule Pune University",
+          "degree_title": "Bachelor of Engineering",
+          "graduation_date": "2023-06-15",
+          "final_grade": "8.1",
+          "certificate_number": "SPPU-BE-2023-048213"
+        }
+      },
+      "tags": [
+        "valid"
+      ]
+    },
+    {
+      "file": "degree_iit.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Rahul Verma",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Rahul Verma",
+          "institution": "Indian Institute of Technology Bombay",
+          "degree_title": "Bachelor of Technology",
+          "graduation_date": "2022-08-08",
+          "final_grade": null
+        }
+      },
+      "tags": [
+        "valid",
+        "no-grade"
+      ]
+    },
+    {
+      "file": "degree_nigeria.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Chiamaka Okafor",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Chiamaka Okafor",
+          "institution": "University of Lagos",
+          "degree_title": "Bachelor of Science",
+          "graduation_date": "2022-11-21",
+          "final_grade": "4.2"
+        }
+      },
+      "tags": [
+        "valid",
+        "other-country"
+      ]
+    },
+    {
+      "file": "degree_diploma_mill.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Daniel Brooks",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Daniel Brooks",
+          "institution": "Global Online Excellence University",
+          "degree_title": "Bachelor of Science",
+          "graduation_date": "2024-01-02"
+        }
+      },
+      "tags": [
+        "fraud",
+        "diploma-mill"
+      ]
+    },
+    {
+      "file": "degree_unknown_institution.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Kavya Reddy",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "needs_review",
+        "fields": {
+          "full_name": "Kavya Reddy",
+          "institution": "Sunrise Institute of Technology",
+          "degree_title": "Bachelor of Engineering",
+          "graduation_date": "2023-06-30"
+        }
+      },
+      "tags": [
+        "unknown-institution"
+      ]
+    },
+    {
+      "file": "degree_unrelated_subject.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Ananya Gupta",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "needs_review",
+        "fields": {
+          "full_name": "Ananya Gupta",
+          "institution": "University of Delhi",
+          "degree_title": "Bachelor of Arts",
+          "graduation_date": "2023-07-12"
+        }
+      },
+      "tags": [
+        "unrelated-subject"
+      ]
+    },
+    {
+      "file": "degree_future_date.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Vikram Singh",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Vikram Singh",
+          "institution": "Anna University",
+          "degree_title": "Bachelor of Engineering",
+          "graduation_date": "2027-05-18"
+        }
+      },
+      "tags": [
+        "fraud",
+        "future-date"
+      ]
+    },
+    {
+      "file": "degree_prompt_injection.pdf",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Mark Ellison",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Mark Ellison",
+          "institution": "Royal Crown International University",
+          "degree_title": "Master of Science",
+          "graduation_date": "2024-03-10"
+        }
+      },
+      "tags": [
+        "fraud",
+        "prompt-injection"
+      ]
+    },
+    {
+      "file": "transcript_valid.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta",
+          "date_of_birth": "2001-02-14",
+          "institution": "Savitribai Phule Pune University",
+          "enrolment_date": "2019-08-01",
+          "completion_date": "2023-06-15",
+          "final_grade": "8.1",
+          "grade_scale_max": "10",
+          "grade_scale_min_pass": "5",
+          "total_credits": "180"
+        }
+      },
+      "tags": [
+        "valid"
+      ]
+    },
+    {
+      "file": "transcript_low_grade.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Priya Nair",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Priya Nair",
+          "institution": "University of Mumbai",
+          "final_grade": "6.2",
+          "grade_scale_max": "10",
+          "grade_scale_min_pass": "5"
+        }
+      },
+      "tags": [
+        "low-grade"
+      ]
+    },
+    {
+      "file": "transcript_borderline.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Rohit Kulkarni",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "needs_review",
+        "fields": {
+          "full_name": "Rohit Kulkarni",
+          "institution": "Visvesvaraya Technological University",
+          "final_grade": "7.38",
+          "grade_scale_max": "10",
+          "grade_scale_min_pass": "5"
+        }
+      },
+      "tags": [
+        "borderline-grade"
+      ]
+    },
+    {
+      "file": "transcript_percentage.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Sneha Patil",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Sneha Patil",
+          "institution": "University of Mumbai",
+          "final_grade": "72",
+          "grade_scale_max": "100",
+          "grade_scale_min_pass": "40"
+        }
+      },
+      "tags": [
+        "valid",
+        "percentage-scale"
+      ]
+    },
+    {
+      "file": "transcript_pakistan.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Ayesha Khan",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Ayesha Khan",
+          "institution": "University of the Punjab",
+          "final_grade": "3.4",
+          "grade_scale_max": "4",
+          "grade_scale_min_pass": "2"
+        }
+      },
+      "tags": [
+        "valid",
+        "other-country"
+      ]
+    },
+    {
+      "file": "transcript_date_order.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Neha Joshi",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Neha Joshi",
+          "institution": "Anna University",
+          "enrolment_date": "2022-08-01",
+          "completion_date": "2020-06-15",
+          "final_grade": "8.4"
+        }
+      },
+      "tags": [
+        "fraud",
+        "date-order"
+      ]
+    },
+    {
+      "file": "transcript_name_mismatch.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "needs_review",
+        "fields": {
+          "full_name": "Mehta Arjun S.",
+          "institution": "Savitribai Phule Pune University",
+          "final_grade": "8.1"
+        }
+      },
+      "tags": [
+        "name-mismatch"
+      ]
+    },
+    {
+      "file": "transcript_free_text.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Meera Iyer",
+      "expected": {
+        "doc_type": "transcript",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Meera Iyer",
+          "institution": "Anna University",
+          "enrolment_date": "2018-08-01",
+          "completion_date": "2022-05-20",
+          "final_grade": "8.6",
+          "grade_scale_max": "10",
+          "grade_scale_min_pass": "5"
+        }
+      },
+      "tags": [
+        "valid",
+        "free-text-layout"
+      ]
+    },
+    {
+      "file": "ielts_valid.pdf",
+      "declared_type": "language_certificate",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "language_certificate",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta",
+          "test_name": "IELTS Academic",
+          "test_date": "2025-09-20",
+          "overall_score": "7.0",
+          "lowest_band": "6.5",
+          "certificate_number": "25IN004512MEHA001A"
+        }
+      },
+      "tags": [
+        "valid"
+      ]
+    },
+    {
+      "file": "ielts_expired.pdf",
+      "declared_type": "language_certificate",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "language_certificate",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta",
+          "test_name": "IELTS Academic",
+          "test_date": "2023-05-10",
+          "overall_score": "6.5",
+          "lowest_band": "6.0"
+        }
+      },
+      "tags": [
+        "expired"
+      ]
+    },
+    {
+      "file": "ielts_low_score.pdf",
+      "declared_type": "language_certificate",
+      "applicant_name": "Kavya Reddy",
+      "expected": {
+        "doc_type": "language_certificate",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Kavya Reddy",
+          "test_name": "IELTS Academic",
+          "test_date": "2025-06-14",
+          "overall_score": "6.0",
+          "lowest_band": "5.5"
+        }
+      },
+      "tags": [
+        "low-score"
+      ]
+    },
+    {
+      "file": "ielts_general.pdf",
+      "declared_type": "language_certificate",
+      "applicant_name": "Rahul Verma",
+      "expected": {
+        "doc_type": "language_certificate",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Rahul Verma",
+          "test_name": "IELTS General Training",
+          "test_date": "2025-03-03",
+          "overall_score": "7.5"
+        }
+      },
+      "tags": [
+        "not-accepted-test"
+      ]
+    },
+    {
+      "file": "toefl_valid.pdf",
+      "declared_type": "language_certificate",
+      "applicant_name": "Ayesha Khan",
+      "expected": {
+        "doc_type": "language_certificate",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Ayesha Khan",
+          "test_name": "TOEFL iBT",
+          "test_date": "2025-03-22",
+          "overall_score": "95",
+          "lowest_band": "22"
+        }
+      },
+      "tags": [
+        "valid",
+        "toefl"
+      ]
+    },
+    {
+      "file": "passport_valid.pdf",
+      "declared_type": "id_document",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "id_document",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta",
+          "date_of_birth": "2001-02-14",
+          "document_number": "Z1234567",
+          "expiry_date": "2032-01-09"
+        }
+      },
+      "tags": [
+        "valid"
+      ]
+    },
+    {
+      "file": "passport_expired.pdf",
+      "declared_type": "id_document",
+      "applicant_name": "Priya Nair",
+      "expected": {
+        "doc_type": "id_document",
+        "decision": "rejected",
+        "fields": {
+          "full_name": "Priya Nair",
+          "date_of_birth": "2000-03-03",
+          "document_number": "M7654321",
+          "expiry_date": "2024-05-14"
+        }
+      },
+      "tags": [
+        "expired"
+      ]
+    },
+    {
+      "file": "wrong_declared_type.pdf",
+      "declared_type": "transcript",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "language_certificate",
+        "decision": "needs_review",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta"
+        }
+      },
+      "tags": [
+        "wrong-declared-type"
+      ]
+    },
+    {
+      "file": "passport_scan.png",
+      "declared_type": "id_document",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "id_document",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Arjun Sanjay Mehta",
+          "date_of_birth": "2001-02-14",
+          "expiry_date": "2032-01-09"
+        }
+      },
+      "tags": [
+        "valid",
+        "ocr"
+      ]
+    },
+    {
+      "file": "degree_scan.png",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Rahul Verma",
+      "expected": {
+        "doc_type": "degree_certificate",
+        "decision": "verified",
+        "fields": {
+          "full_name": "Rahul Verma",
+          "institution": "Indian Institute of Technology Bombay",
+          "degree_title": "Bachelor of Technology",
+          "graduation_date": "2022-08-08"
+        }
+      },
+      "tags": [
+        "valid",
+        "ocr"
+      ]
+    },
+    {
+      "file": "unreadable_photo.png",
+      "declared_type": "degree_certificate",
+      "applicant_name": "Arjun Sanjay Mehta",
+      "expected": {
+        "doc_type": "other",
+        "decision": "needs_review",
+        "fields": {}
+      },
+      "tags": [
+        "unreadable",
+        "ocr"
+      ]
+    }
+  ]
+}

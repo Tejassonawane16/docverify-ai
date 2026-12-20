@@ -32,12 +32,16 @@ services:
       - ollama-data:/root/.ollama
     restart: unless-stopped
 
-  # Visual LLM workflow server (Phase 3). The ai-service imports the DocVerify flow and runs
-  # every LLM step through it (LLM_PROVIDER=langflow). Editor: http://localhost:7860
+  # Langflow: visual LLM workflow server, set up like in the Wazuh SIEM Agent project.
+  # Editor: http://localhost:7860 (auto-login). The ai-service imports the flow
+  # "DocVerify LLM step" and runs every LLM step through it (LLM_PROVIDER=langflow).
   langflow:
     image: langflowai/langflow:${LANGFLOW_VERSION:-1.12.10}
+    restart: unless-stopped
+    ports:
+      - "7860:7860"
     environment:
-      LANGFLOW_AUTO_LOGIN: "false"
+      LANGFLOW_AUTO_LOGIN: ${LANGFLOW_AUTO_LOGIN:-true}
       LANGFLOW_SUPERUSER: ${LANGFLOW_SUPERUSER:-admin}
       LANGFLOW_SUPERUSER_PASSWORD: ${LANGFLOW_SUPERUSER_PASSWORD:-ChangeMe-Langflow-123}
       # Must be a Fernet key (32 url-safe base64 bytes); generate your own for real use
@@ -46,16 +50,19 @@ services:
       LANGFLOW_SAVE_DB_IN_CONFIG_DIR: "true"
       DO_NOT_TRACK: "true"
     volumes:
-      - langflow-data:/app/langflow
-    ports:
-      - "7860:7860"
+      # Langflow's database, settings and logs, visible in the project folder
+      - ./langflow-data:/app/langflow
+      # Files Langflow flows can read: samples, knowledge base and the flow file
+      - ./workspace:/workspace
+      - ./ai-service/samples:/workspace/samples:ro
+      - ./ai-service/knowledge_base:/workspace/knowledge_base:ro
+      - ./ai-service/langflow:/workspace/flows:ro
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/health')"]
       interval: 15s
       timeout: 5s
       retries: 20
       start_period: 60s
-    restart: unless-stopped
 
   ai-service:
     build: ./ai-service
@@ -120,4 +127,3 @@ volumes:
   uploads:
   ollama-data:
   ai-data:
-  langflow-data:

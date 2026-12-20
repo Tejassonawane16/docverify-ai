@@ -10,3 +10,15 @@ dist/
 .DS_Store
 .idea/
 .vscode/
+
+# Langflow runtime data (database, logs); the folders themselves are kept
+langflow-data/*
+!langflow-data/.gitkeep
+workspace/samples/
+workspace/knowledge_base/
+workspace/flows/
+
+# Evaluation cache (LLM answers, embedding model download)
+ai-service/evaluation/.cache/
+e2e-results/
+.local/
