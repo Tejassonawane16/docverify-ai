@@ -9,6 +9,7 @@ report with cited sources – and a human reviewer always makes the final decisi
 
 - **Product backlog:** [GitHub Project](https://github.com/users/Tejassonawane16/projects/3)
 - **Product Definition (Phase 1):** user stories US-01 – US-22, personas and MoSCoW feature list
+- **Project documents:** [`docs/`](docs) – [Vision](docs/Vision.md), [Personas](docs/Persona.md), [Scenarios](docs/Scenarios.md), [Sprints](docs/Sprints.md), [Project Check-List](docs/Project%20Check-List.md) · [Project Features](Project%20Features.md)
 - **Sprint documentation:** [`docs/sprints`](docs/sprints)
 - **RAG / AI architecture:** [`docs/rag-architecture.md`](docs/rag-architecture.md) · **Prompt templates:** [`ai-service/prompts`](ai-service/prompts)
 
@@ -44,7 +45,7 @@ flowchart LR
 | `db` | PostgreSQL 16 | Users, documents, decisions, audit log |
 | `qdrant` | Qdrant 1.12 | Vector database for the RAG knowledge base |
 | `ai-service` | Python 3.12, FastAPI, Tesseract, fastembed | Text extraction (pypdf / OCR), classification, field extraction, RAG verification and reports |
-| `langflow` | Langflow 1.12 | Visual LLM workflow server: every LLM step (classify, extract, verify, report) runs through the flow *DocVerify LLM step* (Chat Input → Ollama → Chat Output); editor on port 7860 |
+| `langflow` | Langflow 1.12 | Visual LLM workflow server: every LLM step (classify, extract, verify, report) runs through the flow *DocVerify LLM step* (Chat Input → Ollama → Chat Output); editor on port 7860; data in `./langflow-data`, files in `./workspace` |
 | `ollama` | Ollama 0.5 | Runs the local language model (default `llama3.2:3b`), so documents never leave the machine |
 
 ## Quick start
@@ -72,7 +73,7 @@ Then open:
 | http://localhost:8080 | DocVerify AI web app |
 | http://localhost:8000/docs | Interactive API documentation (Swagger UI) |
 | http://localhost:6333/dashboard | Qdrant dashboard |
-| http://localhost:7860 | Langflow editor (log in with `LANGFLOW_SUPERUSER` / `LANGFLOW_SUPERUSER_PASSWORD`, default `admin` / `ChangeMe-Langflow-123`) |
+| http://localhost:7860 | Langflow editor (opens without a password, `LANGFLOW_AUTO_LOGIN=true`); the flow *DocVerify LLM step* is there |
 
 **First login:** the backend creates an admin account on first start from `ADMIN_EMAIL` /
 `ADMIN_PASSWORD` in `.env` (default `admin@docverify.local` / `ChangeMe-Admin-123`).
@@ -141,7 +142,11 @@ docverify-ai/
 │                       knowledge_base/, langflow/ (flow file), samples/ (synthetic documents),
 │                       tests/, Dockerfile
 ├── frontend/           React app (src/), nginx.conf, Dockerfile
-├── docs/               RAG architecture, sprint documentation
+├── Project Features.md Feature overview
+├── langflow-data/      Langflow's database and settings (created on first start, not in Git)
+├── workspace/          Files Langflow can use (samples, knowledge base and flow are mounted in)
+├── docs/               Vision, Personas, Scenarios, Sprints, Project Check-List,
+│                       RAG architecture, sprint documentation (docs/sprints)
 ├── scripts/            End-to-end smoke test used by CI
 ├── .github/workflows/  CI pipeline
 ├── docker-compose.yml  All seven services
@@ -198,7 +203,8 @@ All settings are environment variables (see `.env.example`). Nothing secret is s
 | `POSTGRES_*` | `docverify` | Database credentials |
 | `FRONTEND_PORT` | `8080` | Port of the web app |
 | `LLM_PROVIDER` / `LLM_MODEL` | `langflow` / `llama3.2:3b` | How the LLM is called: `langflow` (Langflow flow → Ollama), `ollama` (direct), `anthropic`, `openai` (any compatible API) or `mock` (tests) |
-| `LANGFLOW_SUPERUSER`, `LANGFLOW_SUPERUSER_PASSWORD` | `admin`, dev value | Langflow login; the ai-service uses it to import the flow and create an API key |
+| `LANGFLOW_AUTO_LOGIN` | `true` | The Langflow editor opens without a password (as in the Wazuh SIEM Agent project); set `false` to require the login |
+| `LANGFLOW_SUPERUSER`, `LANGFLOW_SUPERUSER_PASSWORD` | `admin`, dev value | Langflow admin account; the ai-service uses it to import the flow and create an API key |
 | `LANGFLOW_SECRET_KEY` | dev value | Langflow encryption key; must be a Fernet key (see `.env.example`) |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENAI_BASE_URL` | empty | Only for cloud providers |
 | `EMBEDDING_PROVIDER` | `fastembed` | Embeddings: `fastembed` (local), `ollama`, or `hash` (tests) |
