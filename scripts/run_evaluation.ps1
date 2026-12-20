@@ -22,8 +22,8 @@ $env:PYTHONUTF8 = "1"
 
 function Step($text) { Write-Host "`n==> $text" -ForegroundColor Magenta }
 function Have($cmd) { return [bool](Get-Command $cmd -ErrorAction SilentlyContinue) }
-function Winget($id) {
-    winget install -e --id $id --accept-package-agreements --accept-source-agreements --silent
+function Install-WithWinget($id) {
+    winget.exe install -e --id $id --accept-package-agreements --accept-source-agreements --silent
 }
 
 Step "Python 3.12"
@@ -34,7 +34,7 @@ if (Have "py") {
 }
 if (-not $py) {
     Write-Host "Python 3.12 not found - installing it with winget ..."
-    Winget "Python.Python.3.12"
+    Install-WithWinget "Python.Python.3.12"
     Write-Host "Python installed. Close this terminal, open a new one and run the script again." -ForegroundColor Yellow
     exit 1
 }
@@ -43,7 +43,7 @@ if (-not $py) {
 Step "Ollama"
 if (-not (Have "ollama")) {
     Write-Host "Ollama not found - installing it with winget ..."
-    Winget "Ollama.Ollama"
+    Install-WithWinget "Ollama.Ollama"
     Write-Host "Ollama installed. Close this terminal, open a new one and run the script again." -ForegroundColor Yellow
     exit 1
 }
@@ -60,7 +60,7 @@ Step "Tesseract OCR (for the 3 scanned documents)"
 $tess = "C:\Program Files\Tesseract-OCR\tesseract.exe"
 if (-not (Test-Path $tess) -and -not (Have "tesseract")) {
     Write-Host "Tesseract not found - installing it with winget ..."
-    try { Winget "UB-Mannheim.TesseractOCR" } catch { Write-Host "Could not install Tesseract; scans will be skipped." -ForegroundColor Yellow }
+    try { Install-WithWinget "UB-Mannheim.TesseractOCR" } catch { Write-Host "Could not install Tesseract; scans will be skipped." -ForegroundColor Yellow }
 }
 if (Test-Path $tess) { $env:TESSERACT_CMD = $tess }
 
