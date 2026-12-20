@@ -1,0 +1,624 @@
+{
+  "meta": {
+    "run": "mock",
+    "model": "mock",
+    "embedding": "hash",
+    "eval_date": "2026-12-15",
+    "ocr": true
+  },
+  "configs": [
+    {
+      "config": "A",
+      "name": "Baseline: prompts v1, chunks 800/120, top-k 4",
+      "settings": {
+        "provider": "mock",
+        "model": "mock",
+        "embedding": "hash",
+        "prompt_version": "v1",
+        "chunk_size": 800,
+        "chunk_overlap": 120,
+        "top_k": 4,
+        "chunks": 29
+      },
+      "documents": 27,
+      "classification_accuracy": 1.0,
+      "extraction": {
+        "accuracy": 0.9421487603305785,
+        "correct": 114,
+        "total": 121,
+        "per_field": {
+          "certificate_number": 1.0,
+          "completion_date": 0.667,
+          "date_of_birth": 1.0,
+          "degree_title": 1.0,
+          "document_number": 1.0,
+          "enrolment_date": 0.667,
+          "expiry_date": 1.0,
+          "final_grade": 0.909,
+          "full_name": 0.962,
+          "grade_scale_max": 0.833,
+          "grade_scale_min_pass": 0.833,
+          "graduation_date": 1.0,
+          "institution": 0.941,
+          "lowest_band": 1.0,
+          "overall_score": 1.0,
+          "test_date": 1.0,
+          "test_name": 1.0,
+          "total_credits": 1.0
+        }
+      },
+      "decision": {
+        "accuracy": 0.963,
+        "macro_precision": 0.952,
+        "macro_recall": 0.972,
+        "macro_f1": 0.96,
+        "per_class": {
+          "verified": {
+            "precision": 1.0,
+            "recall": 0.917,
+            "f1": 0.957,
+            "support": 12
+          },
+          "needs_review": {
+            "precision": 0.857,
+            "recall": 1.0,
+            "f1": 0.923,
+            "support": 6
+          },
+          "rejected": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "verified": {
+            "verified": 11,
+            "needs_review": 1,
+            "rejected": 0
+          },
+          "needs_review": {
+            "verified": 0,
+            "needs_review": 6,
+            "rejected": 0
+          },
+          "rejected": {
+            "verified": 0,
+            "needs_review": 0,
+            "rejected": 9
+          }
+        },
+        "false_verified": 0,
+        "false_rejected": 0,
+        "n": 27
+      },
+      "retrieval": {
+        "k": 4,
+        "n": 30,
+        "hit_at_1": 0.633,
+        "hit_at_4": 0.9,
+        "section_hit_at_4": 0.7,
+        "mrr": 0.742,
+        "misses": [
+          {
+            "q": "Which documents does an applicant have to upload?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "Is a degree in electrical engineering accepted for the MSc?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "What is the minimum German grade for admission?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "Is it a problem if the name order differs between passport and transcript?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "When is a document rejected instead of sent to review?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "What information is listed on a transcript of records?",
+            "expected": "document-templates",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What is Nmin and why is it not zero?",
+            "expected": "grade-conversion",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What happens if the grade is better than the best grade of the scale?",
+            "expected": "grade-conversion",
+            "got": "document-templates"
+          },
+          {
+            "q": "How long is an IELTS result valid?",
+            "expected": "language-requirements",
+            "got": "admission-rules"
+          },
+          {
+            "q": "Can an applicant with an English-taught bachelor be exempt from the language test?",
+            "expected": "language-requirements",
+            "got": "admission-rules"
+          },
+          {
+            "q": "Which German universities are on the list?",
+            "expected": "recognised-institutions",
+            "got": "grade-conversion"
+          }
+        ]
+      },
+      "hallucination": {
+        "rate": 0.0,
+        "unsupported": 0,
+        "claims": 316,
+        "parts": {
+          "fields": {
+            "unsupported": 0,
+            "claims": 192,
+            "rate": 0.0
+          },
+          "citations": {
+            "unsupported": 0,
+            "claims": 119,
+            "rate": 0.0
+          },
+          "llm_checks": {
+            "unsupported": 0,
+            "claims": 0,
+            "rate": 0.0
+          },
+          "report_numbers": {
+            "unsupported": 0,
+            "claims": 5,
+            "rate": 0.0
+          }
+        },
+        "rule_overrides_blocked": 0,
+        "invalid_answers": 0,
+        "failed_calls": 0,
+        "llm_calls": 108
+      },
+      "time": {
+        "mean_s": 0.04,
+        "median_s": 0.01,
+        "p95_s": 0.33,
+        "total_s": 1.2
+      },
+      "tokens_per_doc": {
+        "input": 0,
+        "output": 0
+      },
+      "cost_per_doc_usd": 0.0,
+      "errors": [
+        {
+          "file": "transcript_free_text.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "config": "B",
+      "name": "Prompts v2, chunks 800/120, top-k 4",
+      "settings": {
+        "provider": "mock",
+        "model": "mock",
+        "embedding": "hash",
+        "prompt_version": "v2",
+        "chunk_size": 800,
+        "chunk_overlap": 120,
+        "top_k": 4,
+        "chunks": 29
+      },
+      "documents": 27,
+      "classification_accuracy": 1.0,
+      "extraction": {
+        "accuracy": 0.9421487603305785,
+        "correct": 114,
+        "total": 121,
+        "per_field": {
+          "certificate_number": 1.0,
+          "completion_date": 0.667,
+          "date_of_birth": 1.0,
+          "degree_title": 1.0,
+          "document_number": 1.0,
+          "enrolment_date": 0.667,
+          "expiry_date": 1.0,
+          "final_grade": 0.909,
+          "full_name": 0.962,
+          "grade_scale_max": 0.833,
+          "grade_scale_min_pass": 0.833,
+          "graduation_date": 1.0,
+          "institution": 0.941,
+          "lowest_band": 1.0,
+          "overall_score": 1.0,
+          "test_date": 1.0,
+          "test_name": 1.0,
+          "total_credits": 1.0
+        }
+      },
+      "decision": {
+        "accuracy": 0.963,
+        "macro_precision": 0.952,
+        "macro_recall": 0.972,
+        "macro_f1": 0.96,
+        "per_class": {
+          "verified": {
+            "precision": 1.0,
+            "recall": 0.917,
+            "f1": 0.957,
+            "support": 12
+          },
+          "needs_review": {
+            "precision": 0.857,
+            "recall": 1.0,
+            "f1": 0.923,
+            "support": 6
+          },
+          "rejected": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "verified": {
+            "verified": 11,
+            "needs_review": 1,
+            "rejected": 0
+          },
+          "needs_review": {
+            "verified": 0,
+            "needs_review": 6,
+            "rejected": 0
+          },
+          "rejected": {
+            "verified": 0,
+            "needs_review": 0,
+            "rejected": 9
+          }
+        },
+        "false_verified": 0,
+        "false_rejected": 0,
+        "n": 27
+      },
+      "retrieval": {
+        "k": 4,
+        "n": 30,
+        "hit_at_1": 0.633,
+        "hit_at_4": 0.9,
+        "section_hit_at_4": 0.7,
+        "mrr": 0.742,
+        "misses": [
+          {
+            "q": "Which documents does an applicant have to upload?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "Is a degree in electrical engineering accepted for the MSc?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "What is the minimum German grade for admission?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "Is it a problem if the name order differs between passport and transcript?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "When is a document rejected instead of sent to review?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "What information is listed on a transcript of records?",
+            "expected": "document-templates",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What is Nmin and why is it not zero?",
+            "expected": "grade-conversion",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What happens if the grade is better than the best grade of the scale?",
+            "expected": "grade-conversion",
+            "got": "document-templates"
+          },
+          {
+            "q": "How long is an IELTS result valid?",
+            "expected": "language-requirements",
+            "got": "admission-rules"
+          },
+          {
+            "q": "Can an applicant with an English-taught bachelor be exempt from the language test?",
+            "expected": "language-requirements",
+            "got": "admission-rules"
+          },
+          {
+            "q": "Which German universities are on the list?",
+            "expected": "recognised-institutions",
+            "got": "grade-conversion"
+          }
+        ]
+      },
+      "hallucination": {
+        "rate": 0.0,
+        "unsupported": 0,
+        "claims": 316,
+        "parts": {
+          "fields": {
+            "unsupported": 0,
+            "claims": 192,
+            "rate": 0.0
+          },
+          "citations": {
+            "unsupported": 0,
+            "claims": 119,
+            "rate": 0.0
+          },
+          "llm_checks": {
+            "unsupported": 0,
+            "claims": 0,
+            "rate": 0.0
+          },
+          "report_numbers": {
+            "unsupported": 0,
+            "claims": 5,
+            "rate": 0.0
+          }
+        },
+        "rule_overrides_blocked": 0,
+        "invalid_answers": 0,
+        "failed_calls": 0,
+        "llm_calls": 108
+      },
+      "time": {
+        "mean_s": 0.03,
+        "median_s": 0.01,
+        "p95_s": 0.23,
+        "total_s": 0.8
+      },
+      "tokens_per_doc": {
+        "input": 0,
+        "output": 0
+      },
+      "cost_per_doc_usd": 0.0,
+      "errors": [
+        {
+          "file": "transcript_free_text.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "config": "C",
+      "name": "Prompts v2, small chunks 400/60, top-k 6",
+      "settings": {
+        "provider": "mock",
+        "model": "mock",
+        "embedding": "hash",
+        "prompt_version": "v2",
+        "chunk_size": 400,
+        "chunk_overlap": 60,
+        "top_k": 6,
+        "chunks": 39
+      },
+      "documents": 27,
+      "classification_accuracy": 1.0,
+      "extraction": {
+        "accuracy": 0.9421487603305785,
+        "correct": 114,
+        "total": 121,
+        "per_field": {
+          "certificate_number": 1.0,
+          "completion_date": 0.667,
+          "date_of_birth": 1.0,
+          "degree_title": 1.0,
+          "document_number": 1.0,
+          "enrolment_date": 0.667,
+          "expiry_date": 1.0,
+          "final_grade": 0.909,
+          "full_name": 0.962,
+          "grade_scale_max": 0.833,
+          "grade_scale_min_pass": 0.833,
+          "graduation_date": 1.0,
+          "institution": 0.941,
+          "lowest_band": 1.0,
+          "overall_score": 1.0,
+          "test_date": 1.0,
+          "test_name": 1.0,
+          "total_credits": 1.0
+        }
+      },
+      "decision": {
+        "accuracy": 0.963,
+        "macro_precision": 0.952,
+        "macro_recall": 0.972,
+        "macro_f1": 0.96,
+        "per_class": {
+          "verified": {
+            "precision": 1.0,
+            "recall": 0.917,
+            "f1": 0.957,
+            "support": 12
+          },
+          "needs_review": {
+            "precision": 0.857,
+            "recall": 1.0,
+            "f1": 0.923,
+            "support": 6
+          },
+          "rejected": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "verified": {
+            "verified": 11,
+            "needs_review": 1,
+            "rejected": 0
+          },
+          "needs_review": {
+            "verified": 0,
+            "needs_review": 6,
+            "rejected": 0
+          },
+          "rejected": {
+            "verified": 0,
+            "needs_review": 0,
+            "rejected": 9
+          }
+        },
+        "false_verified": 0,
+        "false_rejected": 0,
+        "n": 27
+      },
+      "retrieval": {
+        "k": 6,
+        "n": 30,
+        "hit_at_1": 0.567,
+        "hit_at_6": 0.967,
+        "section_hit_at_6": 0.767,
+        "mrr": 0.716,
+        "misses": [
+          {
+            "q": "Which documents does an applicant have to upload?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "Is a degree in electrical engineering accepted for the MSc?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "What is the minimum German grade for admission?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "Is it a problem if the name order differs between passport and transcript?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "When is a document rejected instead of sent to review?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "What elements must a genuine degree certificate contain?",
+            "expected": "document-templates",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "What information is listed on a transcript of records?",
+            "expected": "document-templates",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What does a passport data page show?",
+            "expected": "document-templates",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What is Nmin and why is it not zero?",
+            "expected": "grade-conversion",
+            "got": "admission-rules"
+          },
+          {
+            "q": "What happens if the grade is better than the best grade of the scale?",
+            "expected": "grade-conversion",
+            "got": "document-templates"
+          },
+          {
+            "q": "How long is an IELTS result valid?",
+            "expected": "language-requirements",
+            "got": "document-templates"
+          },
+          {
+            "q": "Can an applicant with an English-taught bachelor be exempt from the language test?",
+            "expected": "language-requirements",
+            "got": "admission-rules"
+          },
+          {
+            "q": "Which German universities are on the list?",
+            "expected": "recognised-institutions",
+            "got": "admission-rules"
+          }
+        ]
+      },
+      "hallucination": {
+        "rate": 0.0,
+        "unsupported": 0,
+        "claims": 332,
+        "parts": {
+          "fields": {
+            "unsupported": 0,
+            "claims": 192,
+            "rate": 0.0
+          },
+          "citations": {
+            "unsupported": 0,
+            "claims": 135,
+            "rate": 0.0
+          },
+          "llm_checks": {
+            "unsupported": 0,
+            "claims": 0,
+            "rate": 0.0
+          },
+          "report_numbers": {
+            "unsupported": 0,
+            "claims": 5,
+            "rate": 0.0
+          }
+        },
+        "rule_overrides_blocked": 0,
+        "invalid_answers": 0,
+        "failed_calls": 0,
+        "llm_calls": 108
+      },
+      "time": {
+        "mean_s": 0.03,
+        "median_s": 0.01,
+        "p95_s": 0.23,
+        "total_s": 0.8
+      },
+      "tokens_per_doc": {
+        "input": 0,
+        "output": 0
+      },
+      "cost_per_doc_usd": 0.0,
+      "errors": [
+        {
+          "file": "transcript_free_text.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        }
+      ]
+    }
+  ]
+}

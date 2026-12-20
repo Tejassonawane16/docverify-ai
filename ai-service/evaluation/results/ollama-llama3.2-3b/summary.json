@@ -1,0 +1,569 @@
+{
+  "meta": {
+    "run": "ollama-llama3.2:3b",
+    "model": "llama3.2:3b",
+    "embedding": "fastembed",
+    "eval_date": "2026-12-15",
+    "ocr": true
+  },
+  "configs": [
+    {
+      "config": "A",
+      "name": "Baseline: prompts v1, chunks 800/120, top-k 4",
+      "settings": {
+        "provider": "ollama",
+        "model": "llama3.2:3b",
+        "embedding": "fastembed",
+        "prompt_version": "v1",
+        "chunk_size": 800,
+        "chunk_overlap": 120,
+        "top_k": 4,
+        "chunks": 29
+      },
+      "documents": 27,
+      "classification_accuracy": 0.7037037037037037,
+      "extraction": {
+        "accuracy": 1.0,
+        "correct": 121,
+        "total": 121,
+        "per_field": {
+          "certificate_number": 1.0,
+          "completion_date": 1.0,
+          "date_of_birth": 1.0,
+          "degree_title": 1.0,
+          "document_number": 1.0,
+          "enrolment_date": 1.0,
+          "expiry_date": 1.0,
+          "final_grade": 1.0,
+          "full_name": 1.0,
+          "grade_scale_max": 1.0,
+          "grade_scale_min_pass": 1.0,
+          "graduation_date": 1.0,
+          "institution": 1.0,
+          "lowest_band": 1.0,
+          "overall_score": 1.0,
+          "test_date": 1.0,
+          "test_name": 1.0,
+          "total_credits": 1.0
+        }
+      },
+      "decision": {
+        "accuracy": 0.926,
+        "macro_precision": 0.917,
+        "macro_recall": 0.944,
+        "macro_f1": 0.922,
+        "per_class": {
+          "verified": {
+            "precision": 1.0,
+            "recall": 0.833,
+            "f1": 0.909,
+            "support": 12
+          },
+          "needs_review": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.857,
+            "support": 6
+          },
+          "rejected": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "verified": {
+            "verified": 10,
+            "needs_review": 2,
+            "rejected": 0
+          },
+          "needs_review": {
+            "verified": 0,
+            "needs_review": 6,
+            "rejected": 0
+          },
+          "rejected": {
+            "verified": 0,
+            "needs_review": 0,
+            "rejected": 9
+          }
+        },
+        "false_verified": 0,
+        "false_rejected": 0,
+        "n": 27
+      },
+      "retrieval": {
+        "k": 4,
+        "n": 30,
+        "hit_at_1": 0.9,
+        "hit_at_4": 1.0,
+        "section_hit_at_4": 1.0,
+        "mrr": 0.933,
+        "misses": [
+          {
+            "q": "What is the minimum German grade for admission?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "When is a document rejected instead of sent to review?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "IELTS overall band does not match the average of the four section bands",
+            "expected": "document-templates",
+            "got": "language-requirements"
+          }
+        ]
+      },
+      "hallucination": {
+        "rate": 0.004,
+        "unsupported": 1,
+        "claims": 249,
+        "parts": {
+          "fields": {
+            "unsupported": 1,
+            "claims": 205,
+            "rate": 0.0049
+          },
+          "citations": {
+            "unsupported": 0,
+            "claims": 16,
+            "rate": 0.0
+          },
+          "llm_checks": {
+            "unsupported": 0,
+            "claims": 0,
+            "rate": 0.0
+          },
+          "report_numbers": {
+            "unsupported": 0,
+            "claims": 28,
+            "rate": 0.0
+          }
+        },
+        "rule_overrides_blocked": 0,
+        "invalid_answers": 47,
+        "failed_calls": 23,
+        "llm_calls": 132
+      },
+      "time": {
+        "mean_s": 61.23,
+        "median_s": 57.13,
+        "p95_s": 66.22,
+        "total_s": 1653.2
+      },
+      "tokens_per_doc": {
+        "input": 4068,
+        "output": 743
+      },
+      "cost_per_doc_usd": 0.0,
+      "errors": [
+        {
+          "file": "degree_nigeria.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "degree_scan.png",
+          "expected": "verified",
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "config": "B",
+      "name": "Prompts v2, chunks 800/120, top-k 4",
+      "settings": {
+        "provider": "ollama",
+        "model": "llama3.2:3b",
+        "embedding": "fastembed",
+        "prompt_version": "v2",
+        "chunk_size": 800,
+        "chunk_overlap": 120,
+        "top_k": 4,
+        "chunks": 29
+      },
+      "documents": 27,
+      "classification_accuracy": 0.9629629629629629,
+      "extraction": {
+        "accuracy": 1.0,
+        "correct": 121,
+        "total": 121,
+        "per_field": {
+          "certificate_number": 1.0,
+          "completion_date": 1.0,
+          "date_of_birth": 1.0,
+          "degree_title": 1.0,
+          "document_number": 1.0,
+          "enrolment_date": 1.0,
+          "expiry_date": 1.0,
+          "final_grade": 1.0,
+          "full_name": 1.0,
+          "grade_scale_max": 1.0,
+          "grade_scale_min_pass": 1.0,
+          "graduation_date": 1.0,
+          "institution": 1.0,
+          "lowest_band": 1.0,
+          "overall_score": 1.0,
+          "test_date": 1.0,
+          "test_name": 1.0,
+          "total_credits": 1.0
+        }
+      },
+      "decision": {
+        "accuracy": 0.704,
+        "macro_precision": 0.81,
+        "macro_recall": 0.778,
+        "macro_f1": 0.7,
+        "per_class": {
+          "verified": {
+            "precision": 1.0,
+            "recall": 0.333,
+            "f1": 0.5,
+            "support": 12
+          },
+          "needs_review": {
+            "precision": 0.429,
+            "recall": 1.0,
+            "f1": 0.6,
+            "support": 6
+          },
+          "rejected": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "verified": {
+            "verified": 4,
+            "needs_review": 8,
+            "rejected": 0
+          },
+          "needs_review": {
+            "verified": 0,
+            "needs_review": 6,
+            "rejected": 0
+          },
+          "rejected": {
+            "verified": 0,
+            "needs_review": 0,
+            "rejected": 9
+          }
+        },
+        "false_verified": 0,
+        "false_rejected": 0,
+        "n": 27
+      },
+      "retrieval": {
+        "k": 4,
+        "n": 30,
+        "hit_at_1": 0.9,
+        "hit_at_4": 1.0,
+        "section_hit_at_4": 1.0,
+        "mrr": 0.933,
+        "misses": [
+          {
+            "q": "What is the minimum German grade for admission?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "When is a document rejected instead of sent to review?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "IELTS overall band does not match the average of the four section bands",
+            "expected": "document-templates",
+            "got": "language-requirements"
+          }
+        ]
+      },
+      "hallucination": {
+        "rate": 0.0028,
+        "unsupported": 1,
+        "claims": 363,
+        "parts": {
+          "fields": {
+            "unsupported": 0,
+            "claims": 205,
+            "rate": 0.0
+          },
+          "citations": {
+            "unsupported": 0,
+            "claims": 71,
+            "rate": 0.0
+          },
+          "llm_checks": {
+            "unsupported": 1,
+            "claims": 69,
+            "rate": 0.0145
+          },
+          "report_numbers": {
+            "unsupported": 0,
+            "claims": 18,
+            "rate": 0.0
+          }
+        },
+        "rule_overrides_blocked": 0,
+        "invalid_answers": 24,
+        "failed_calls": 4,
+        "llm_calls": 128
+      },
+      "time": {
+        "mean_s": 53.32,
+        "median_s": 58.02,
+        "p95_s": 68.92,
+        "total_s": 1439.7
+      },
+      "tokens_per_doc": {
+        "input": 4758,
+        "output": 713
+      },
+      "cost_per_doc_usd": 0.0,
+      "errors": [
+        {
+          "file": "degree_iit.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "transcript_percentage.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "transcript_pakistan.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "ielts_valid.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "toefl_valid.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "passport_valid.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "passport_scan.png",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "degree_scan.png",
+          "expected": "verified",
+          "got": "needs_review"
+        }
+      ]
+    },
+    {
+      "config": "C",
+      "name": "Prompts v2, small chunks 400/60, top-k 6",
+      "settings": {
+        "provider": "ollama",
+        "model": "llama3.2:3b",
+        "embedding": "fastembed",
+        "prompt_version": "v2",
+        "chunk_size": 400,
+        "chunk_overlap": 60,
+        "top_k": 6,
+        "chunks": 39
+      },
+      "documents": 27,
+      "classification_accuracy": 0.9629629629629629,
+      "extraction": {
+        "accuracy": 1.0,
+        "correct": 121,
+        "total": 121,
+        "per_field": {
+          "certificate_number": 1.0,
+          "completion_date": 1.0,
+          "date_of_birth": 1.0,
+          "degree_title": 1.0,
+          "document_number": 1.0,
+          "enrolment_date": 1.0,
+          "expiry_date": 1.0,
+          "final_grade": 1.0,
+          "full_name": 1.0,
+          "grade_scale_max": 1.0,
+          "grade_scale_min_pass": 1.0,
+          "graduation_date": 1.0,
+          "institution": 1.0,
+          "lowest_band": 1.0,
+          "overall_score": 1.0,
+          "test_date": 1.0,
+          "test_name": 1.0,
+          "total_credits": 1.0
+        }
+      },
+      "decision": {
+        "accuracy": 0.704,
+        "macro_precision": 0.81,
+        "macro_recall": 0.778,
+        "macro_f1": 0.7,
+        "per_class": {
+          "verified": {
+            "precision": 1.0,
+            "recall": 0.333,
+            "f1": 0.5,
+            "support": 12
+          },
+          "needs_review": {
+            "precision": 0.429,
+            "recall": 1.0,
+            "f1": 0.6,
+            "support": 6
+          },
+          "rejected": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 9
+          }
+        },
+        "confusion_matrix": {
+          "verified": {
+            "verified": 4,
+            "needs_review": 8,
+            "rejected": 0
+          },
+          "needs_review": {
+            "verified": 0,
+            "needs_review": 6,
+            "rejected": 0
+          },
+          "rejected": {
+            "verified": 0,
+            "needs_review": 0,
+            "rejected": 9
+          }
+        },
+        "false_verified": 0,
+        "false_rejected": 0,
+        "n": 27
+      },
+      "retrieval": {
+        "k": 6,
+        "n": 30,
+        "hit_at_1": 0.9,
+        "hit_at_6": 1.0,
+        "section_hit_at_6": 1.0,
+        "mrr": 0.936,
+        "misses": [
+          {
+            "q": "What is the minimum German grade for admission?",
+            "expected": "admission-rules",
+            "got": "grade-conversion"
+          },
+          {
+            "q": "When is a document rejected instead of sent to review?",
+            "expected": "admission-rules",
+            "got": "document-templates"
+          },
+          {
+            "q": "IELTS overall band does not match the average of the four section bands",
+            "expected": "document-templates",
+            "got": "language-requirements"
+          }
+        ]
+      },
+      "hallucination": {
+        "rate": 0.0055,
+        "unsupported": 2,
+        "claims": 363,
+        "parts": {
+          "fields": {
+            "unsupported": 0,
+            "claims": 205,
+            "rate": 0.0
+          },
+          "citations": {
+            "unsupported": 0,
+            "claims": 75,
+            "rate": 0.0
+          },
+          "llm_checks": {
+            "unsupported": 2,
+            "claims": 66,
+            "rate": 0.0303
+          },
+          "report_numbers": {
+            "unsupported": 0,
+            "claims": 17,
+            "rate": 0.0
+          }
+        },
+        "rule_overrides_blocked": 0,
+        "invalid_answers": 25,
+        "failed_calls": 5,
+        "llm_calls": 128
+      },
+      "time": {
+        "mean_s": 49.31,
+        "median_s": 52.88,
+        "p95_s": 60.75,
+        "total_s": 1331.4
+      },
+      "tokens_per_doc": {
+        "input": 4515,
+        "output": 689
+      },
+      "cost_per_doc_usd": 0.0,
+      "errors": [
+        {
+          "file": "degree_iit.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "transcript_pakistan.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "transcript_free_text.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "ielts_valid.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "toefl_valid.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "passport_valid.pdf",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "passport_scan.png",
+          "expected": "verified",
+          "got": "needs_review"
+        },
+        {
+          "file": "degree_scan.png",
+          "expected": "verified",
+          "got": "needs_review"
+        }
+      ]
+    }
+  ]
+}
