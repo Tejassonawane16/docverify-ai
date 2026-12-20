@@ -91,6 +91,10 @@ jobs:
     needs: [backend, ai-service, frontend]
     steps:
       - uses: actions/checkout@v4
+      # The runner's own Python is newer than some test packages support; pin it like the other jobs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
       - name: Build all images
         run: docker compose build
       - name: Start the stack
