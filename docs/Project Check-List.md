@@ -189,7 +189,7 @@ Details: [Sprints.md](Sprints.md)
 - [x] Phase 1 — Motivation, vision, personas, scenarios, user stories, MoSCoW features, GitHub backlog
 - [x] Phase 2 — Git workflow, Docker Compose, GitHub Actions CI, core features, sprint documentation
 - [x] Phase 3 — OCR, configurable LLM via Langflow + Ollama, RAG with Qdrant, versioned prompts, guardrails, AI results in the dashboard
-- [ ] Phase 4 — Labelled synthetic dataset, unit / integration / E2E tests, AI metrics, prompt optimisation, usability test
-- [ ] Phase 5 — Final README and report, recorded video
+- [x] Phase 4 — Labelled synthetic dataset, unit / integration / E2E tests, AI metrics, prompt optimisation, usability evaluation (heuristic; participant test planned)
+- [x] Phase 5 — Final README with diagrams and API docs, release pipeline, final report, recorded video
 
 ---

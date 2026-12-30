@@ -96,8 +96,9 @@
 3. Record the 10–15 minute video: problem, live demo, architecture, Langflow and RAG, evaluation, lessons learned
 
 ## Deliverables
-- Final report (PDF)
+- Final report (PDF) – [docs/DocVerify_AI_Final_Report.pdf](DocVerify_AI_Final_Report.pdf)
 - Final README with the video link
-- Recorded video
+- Recorded video – script in [docs/video-script.md](video-script.md)
+- Sprint documentation – [docs/sprints/sprint-6.md](sprints/sprint-6.md)
 
 ---

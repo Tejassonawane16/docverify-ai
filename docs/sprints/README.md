@@ -10,6 +10,7 @@ The project is run in sprints with a Kanban board in the
 | 3 | Sprint 3 | 23 Nov – 6 Dec 2026 | AI service, RAG pipeline and AI results in the dashboard | [sprint-3.md](sprint-3.md) |
 | 3 | Sprint 4 | 7 – 13 Dec 2026 | Real-model testing, prompt review and Phase 3 hand-in | [sprint-4.md](sprint-4.md) |
 | 4 | Sprint 5 | 14 – 20 Dec 2026 | Evaluation, testing, prompt optimisation, usability test | [sprint-5.md](sprint-5.md) |
+| 5 | Sprint 6 | 21 – 31 Dec 2026 | Final README, API docs, release pipeline, final report, video | [sprint-6.md](sprint-6.md) |
 
 ## Working agreement
 
