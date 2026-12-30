@@ -1,0 +1,23 @@
+# Production override: uses the images published by the Release workflow instead of building
+# them, and keeps the AI service, database and vector DB off the host network.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml pull
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Set real secrets in .env first (JWT_SECRET, POSTGRES_PASSWORD, ADMIN_PASSWORD,
+# AI_SERVICE_TOKEN, LANGFLOW_SUPERUSER_PASSWORD, LANGFLOW_SECRET_KEY) and put an HTTPS
+# reverse proxy (for example Caddy or nginx with Let's Encrypt) in front of port 8080.
+services:
+  backend:
+    image: ghcr.io/tejassonawane16/docverify-backend:${DOCVERIFY_VERSION:-latest}
+    ports: !reset []
+  ai-service:
+    image: ghcr.io/tejassonawane16/docverify-ai-service:${DOCVERIFY_VERSION:-latest}
+  frontend:
+    image: ghcr.io/tejassonawane16/docverify-frontend:${DOCVERIFY_VERSION:-latest}
+  qdrant:
+    ports: !reset []
+  langflow:
+    ports: !reset ["127.0.0.1:7860:7860"]
+    environment:
+      LANGFLOW_AUTO_LOGIN: "false"
